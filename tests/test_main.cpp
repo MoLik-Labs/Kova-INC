@@ -364,6 +364,53 @@ void test_ssrf_and_antiredos_glob() {
 // ============================================================================
 // 5. Bounded JSON & XML Parser Security Tests
 // ============================================================================
+void test_config_fail_closed() {
+    const std::string root = "/tmp/alist_config_guard_" + random_hex(6);
+    ScopeExit cleanup([&] { std::error_code ec; std::filesystem::remove_all(root, ec); });
+    std::filesystem::create_directories(root + "/broken");
+    const std::string broken = root + "/broken/config.json";
+    { std::ofstream f(broken); f << "{corrupt"; }
+    AppConfig invalid;
+    CHECK(!invalid.load_or_create(root + "/broken"));
+    { std::ifstream f(broken); std::string contents((std::istreambuf_iterator<char>(f)), {}); CHECK(contents == "{corrupt"); }
+    std::filesystem::create_directories(root + "/missing");
+    { std::ofstream f(root + "/missing/data.db"); f << "existing database"; }
+    AppConfig missing;
+    CHECK(!missing.load_or_create(root + "/missing"));
+    CHECK(!std::filesystem::exists(root + "/missing/config.json"));
+    std::filesystem::create_directories(root + "/short");
+    { std::ofstream f(root + "/short/data.db"); f << "existing database"; }
+    { std::ofstream f(root + "/short/config.json"); f << R"({"jwt_secret":"short"})"; }
+    AppConfig short_key;
+    CHECK(!short_key.load_or_create(root + "/short"));
+    { std::ifstream f(root + "/short/config.json"); std::string contents((std::istreambuf_iterator<char>(f)), {}); CHECK(contents == R"({"jwt_secret":"short"})"); }
+    std::filesystem::create_directories(root + "/wal");
+    { std::ofstream f(root + "/wal/data.db-wal"); f << "possibly recoverable WAL"; }
+    AppConfig wal_only;
+    CHECK(!wal_only.load_or_create(root + "/wal"));
+    CHECK(!std::filesystem::exists(root + "/wal/config.json"));
+    std::filesystem::create_directories(root + "/custom");
+    { std::ofstream f(root + "/custom/other.db"); f << "existing database"; }
+    { std::ofstream f(root + "/custom/config.json"); f << "{\"database\":{\"db_file\":\"" << root << "/custom/other.db\"}}"; }
+    AppConfig custom;
+    CHECK(!custom.load_or_create(root + "/custom"));
+    std::filesystem::create_directories(root + "/dangling");
+    std::filesystem::create_symlink("missing.json", root + "/dangling/config.json");
+    AppConfig dangling;
+    CHECK(!dangling.load_or_create(root + "/dangling"));
+    CHECK(std::filesystem::is_symlink(root + "/dangling/config.json"));
+    AppConfig fresh;
+    CHECK(fresh.load_or_create(root + "/fresh"));
+    auto original = fresh.jwt_secret;
+    AppConfig reread;
+    CHECK(reread.load_or_create(root + "/fresh"));
+    CHECK(reread.jwt_secret == original && original.size() >= 32);
+    const auto not_a_dir = root + "/not-a-directory";
+    { std::ofstream f(not_a_dir); f << "ordinary file"; }
+    AppConfig fail_save;
+    CHECK(!fail_save.load_or_create(not_a_dir));
+}
+
 void test_resource_env_overrides() {
     const char* keys[] = {"ALIST_WORKER_THREADS", "ALIST_TASK_WORKERS", "ALIST_MAX_CONNECTIONS", "KOVA_VIRUSTOTAL_API_KEY"};
     std::vector<std::optional<std::string>> old;
@@ -1640,6 +1687,7 @@ int main() {
     RUN_TEST(test_json_and_xml_bounds);
     RUN_TEST(test_virustotal_report_validation);
     RUN_TEST(test_resource_env_overrides);
+    RUN_TEST(test_config_fail_closed);
     RUN_TEST(test_database_vault_and_fts5);
     RUN_TEST(test_catbox_public_manifest_driver);
     RUN_TEST(test_remote_copy_http_failure);

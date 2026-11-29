@@ -35,3 +35,23 @@ quota and abuse controls, contract tests, emulated and real provider tests, plus
 independently tested migration and rollback. R2 availability and payment/card
 requirements depend on Cloudflare account and current policy; no card or paid
 resource should be assumed.
+
+## Additional reference inspection
+
+The following repositories were also cloned locally for review; none of their
+code was copied or deployed. Clone snapshots are temporary and are not part of
+this repository. The first two lacked a repository license file at the reviewed
+commits and must not be copied without permission. License files only describe
+repository licensing, not necessarily every dependency or asset.
+
+| Repository | Reviewed commit | Repository license |
+| --- | --- | --- |
+| [CloudPaste](https://github.com/ling-drag0n/CloudPaste) | `282ea1c` | Apache-2.0 |
+| [BinThere](https://github.com/nxfu/binthere) | `553395b` | MIT |
+| [bashupload-r2](https://github.com/DullJZ/bashupload-r2) | `1049015` | No LICENSE file found |
+| [cloudflare-drop](https://github.com/oustn/cloudflare-drop) | `ae02b8c` | No LICENSE file found |
+
+These projects have different purposes and data models. Their features and
+claims are not proof of Kova compatibility, real-provider reliability or
+security. No project should be copied solely based on a license badge or a
+feature list.

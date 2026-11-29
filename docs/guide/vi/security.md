@@ -32,3 +32,22 @@ Mọi yêu cầu có header `Origin`, kể cả cùng nguồn từ trình duyệ
 Chủ động bật bằng cách đặt `KOVA_VIRUSTOTAL_API_KEY` trong biến môi trường bí mật của service rồi khởi động lại. Không lưu khóa vào mã nguồn, `config.json`, URL hoặc chat. Đây là API chỉ dành cho admin, **chưa có nút trên web**. Gửi `POST /api/admin/security/virustotal` có xác thực với JSON `{ "sha256": "<64 ký tự hex>" }`. Response theo envelope API thông thường; `data` gồm tổng số `malicious`, `suspicious`, `harmless`, `undetected`, `timeout` và `last_analysis_date` (giây Unix). Mã `404` trong envelope nghĩa là chưa có báo cáo, **không** nghĩa là file sạch. Không kết quả nào chứng minh file an toàn; báo cáo có thể cũ hoặc thiếu.
 
 Chỉ gửi hash đã cung cấp tới VirusTotal sau yêu cầu chủ động; hệ thống **không** tự đọc, tính hash, upload hay quét file. Hash vẫn có thể tiết lộ sự quan tâm tới file đã biết, nên cần quyền phù hợp trước khi tra cứu. Endpoint không trả khóa và không ghi khóa vào config. Kết nối dùng đích HTTPS cố định, kiểm tra chứng chỉ, không redirect, timeout 10 giây và giới hạn response 1 MiB. Mỗi process chờ tối thiểu 16 giây giữa hai lần gửi; đây **không** phải giới hạn ngày hay giới hạn chung giữa các lần khởi động, replica và ứng dụng khác dùng cùng khóa. [Điều khoản/quota Public API của VirusTotal](https://docs.virustotal.com/v2.0/reference/public-vs-private-api) cấm dùng trong sản phẩm, dịch vụ thương mại hoặc quy trình kinh doanh và nêu 4 request/phút, 500/ngày; cần tự kiểm tra license và điều khoản mới nhất. Chưa thử kết nối VirusTotal thực hay xác nhận response từ provider.
+
+## Bảo vệ cấu hình và khóa mã hóa
+
+Server native sẽ dừng thay vì tự tạo khóa mới nếu `config.json` hiện có không
+đọc được hoặc sai định dạng, hay khóa ký/mã hóa bị thiếu hoặc quá ngắn trong khi
+database SQLite, WAL hoặc SHM được cấu hình vẫn tồn tại. Nếu config mất mà
+`data.db` mặc định hoặc WAL/SHM của nó vẫn còn, server cũng không tạo lại config.
+Việc này tránh tự đổi khóa khiến credential và secret OTP đã lưu không đọc được.
+Nếu gặp lỗi khởi động này, hãy giữ nguyên thư mục dữ liệu và khôi phục
+**cùng bộ** `config.json`, database và `ALIST_JWT_SECRET` bên ngoài (nếu có) từ
+backup đã kiểm chứng; không xóa database hoặc tạo khóa mới để vượt lỗi. Config
+tự tạo nhưng thiếu khóa chỉ có thể khởi tạo khi database và journal tương ứng
+chưa tồn tại.
+
+Kiểm tra này không thể biết database ở đường dẫn không mặc định nếu toàn bộ
+config bị mất, và không phát hiện được việc mất cả config lẫn database trên ổ
+tạm. Nó cũng không xác minh secret từ môi trường có đúng hay không. Render Free
+vẫn có thể mất toàn bộ dữ liệu local khi restart hoặc ngủ; cần backup ngoài host
+và thường xuyên thử khôi phục. Config và backup chứa bí mật, phải giữ riêng tư.
