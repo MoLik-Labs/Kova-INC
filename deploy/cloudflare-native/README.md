@@ -345,9 +345,12 @@ provisioning is available to your account.
 
 Supports OPTIONS, GET, HEAD and PROPFIND with Depth 0 or 1, plus a bounded
 16 KiB PROPFIND body. Property selection is ignored and a fixed set of
-properties returned; it does not advertise WebDAV class compliance. A folder
-with a truncated R2 listing fails with 507 rather than returning incomplete
-results. No ranges, pagination, locks, writes, deletes, quotas, backup destination,
+properties returned; it does not advertise WebDAV class compliance. A Depth 1
+folder listing that is truncated fails with 507 rather than returning incomplete
+results. Depth 0 checks for directory existence with a one-item R2
+listing. Paths containing characters invalid in XML 1.0 are rejected; a Depth 1
+listing with such names fails rather than returning malformed XML. No ranges,
+pagination, locks, writes, deletes, quotas, backup destination,
 conditional requests, public sharing or external provider mounts. GETs are
 attachment-only and do not preserve provider Content-Type. Do not use as a
 NodeWarden backup target. The feature was tested with mocks and workerd's local

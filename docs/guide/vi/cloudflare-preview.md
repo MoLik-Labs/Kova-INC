@@ -50,5 +50,7 @@ Chỉ thử sau khi mã này đã merge, trên Worker và R2 **mới, riêng**:
 Chỉ hỗ trợ `OPTIONS`, `GET`, `HEAD`, `PROPFIND`; không ghi/xóa/khóa,
 không hỗ trợ Range hay WebDAV Class 1/2 đầy đủ, không áp dụng quyền theo tài
 khoản. PROPFIND trả bộ thuộc tính cố định, không chọn theo body; body tối đa
-16 KiB. Thư mục quá giới hạn một trang R2 trả 507 thay vì trả thiếu. Đã thử với
+16 KiB. Depth 1 trả 507 thay vì trả thiếu khi thư mục vượt một trang R2; Depth 0
+chỉ kiểm tra tồn tại với tối đa một mục. Tên không hợp lệ trong XML 1.0 bị từ
+chối thay vì tạo XML sai định dạng. Đã thử với
 mock và workerd/R2 giả lập, chưa thử client WebDAV hay R2 thật.

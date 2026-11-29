@@ -60,6 +60,7 @@ After merging, test only on a **new, separate** Worker and R2 bucket:
 Only OPTIONS, GET, HEAD and PROPFIND are supported; no writes, deletion, locks,
 Range, full WebDAV Class 1/2, or per-account permissions. PROPFIND ignores
 requested property selection and returns a fixed set; bodies are limited to
-16 KiB. A directory exceeding a single R2 listing page returns 507 instead of
-partial results. Mock and workerd/R2 emulator tests passed; actual WebDAV
+16 KiB. Depth 1 returns 507 rather than partial results for a directory exceeding
+a single R2 listing page; Depth 0 uses a one-item existence check. Names that
+cannot be represented in XML 1.0 are rejected rather than emitted as malformed XML. Mock and workerd/R2 emulator tests passed; actual WebDAV
 clients and real R2 have not been tested.
