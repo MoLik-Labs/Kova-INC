@@ -19,6 +19,12 @@ try {
   await bucket.put('test-root/one.txt', 'hello');
   await bucket.put('test-root/sub/two.txt', 'world');
   await bucket.put('private/hidden.txt', 'secret');
+  // A real emulator listing spans more than one page. Use bounded batches to
+  // keep the test representative without unbounded concurrent R2 operations.
+  for (let start = 0; start < 1001; start += 50) {
+    await Promise.all(Array.from({length: Math.min(50, 1001 - start)}, (_, i) =>
+      bucket.put(`test-root/large/${String(start + i).padStart(4, '0')}`, 'x')));
+  }
   const auth = `Basic ${btoa('test:local-test-password-32-characters!')}`;
   const request = (url, method, extra = {}) => mf.dispatchFetch(`http://localhost${url}`, {method, headers: {authorization: auth, ...extra}});
   assert.equal((await request('/dav/', 'PROPFIND', {authorization: 'Basic bad', depth:'1'})).status, 401);
@@ -26,6 +32,8 @@ try {
   assert.equal(listing.status, 207);
   const body = await listing.text();
   assert.match(body, /one\.txt/); assert.match(body, /sub\//); assert.doesNotMatch(body, /hidden|test-root/);
+  assert.equal((await request('/dav/large/', 'PROPFIND', {depth:'0'})).status, 207);
+  assert.equal((await request('/dav/large/', 'PROPFIND', {depth:'1'})).status, 507);
   const folder = await request('/dav/sub/', 'PROPFIND', {depth:'0'});
   assert.equal(folder.status, 207);
   assert.doesNotMatch(await folder.text(), /two\.txt/);
