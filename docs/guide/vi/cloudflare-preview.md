@@ -54,3 +54,23 @@ khoản. PROPFIND trả bộ thuộc tính cố định, không chọn theo body
 chỉ kiểm tra tồn tại với tối đa một mục. Tên không hợp lệ trong XML 1.0 bị từ
 chối thay vì tạo XML sai định dạng. Đã thử với
 mock và workerd/R2 giả lập, chưa thử client WebDAV hay R2 thật.
+
+## Git build Cloudflare nhận nhầm Astro thay vì Kova
+
+Nếu Worker kết nối Git chạy `npx wrangler deploy` từ gốc repo mà không có cấu
+hình Worker, Wrangler có thể tự nhận Astro và thiết lập rồi báo thiếu
+`public/.assetsignore`. Đây là cấu hình sai, không chứng minh Worker Kova đã
+build. Không tạo file đó chỉ để vượt lỗi: có thể deploy nhầm tài liệu thay vì
+Kova. Tài liệu Starlight build ra `docs/starlight/dist` và được xuất bản trên
+GitHub Pages; đó không phải ứng dụng Cloudflare. Dừng deploy tự động trên
+`kova-inc` và kiểm tra phiên bản đang phục vụ trong Cloudflare. Không trỏ build
+Astro tại gốc vào Worker hiện có hoặc dùng dữ liệu production.
+
+Kết nối Git không cần nút deploy, nhưng backend độc lập
+`deploy/cloudflare-native` vẫn thử nghiệm, chưa thể thay Render. Cấu hình cô
+lập phải chỉ định rõ entry point Worker, assets và các binding đã cấp; xem
+[hướng dẫn cô lập](./cloudflare-isolated) chỉ dành cho **Worker thử nghiệm mới**.
+Build hoặc `/ping` thành công không chứng minh đăng nhập, storage, bảo mật hay
+tương thích AList. Các API R2 đọc theo chủ sở hữu thử nghiệm được mô tả trong
+`deploy/cloudflare-native/README.md` của repo; chúng chưa nối với UI và chưa
+phù hợp production.

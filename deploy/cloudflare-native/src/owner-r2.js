@@ -1,0 +1,53 @@
+// Isolated, opt-in, owner-scoped R2 read experiment; not a complete Kova API.
+// Do not bind production buckets. Writes, shares and path-scoped grants are absent.
+import {authenticateSession, sessionFromRequest} from './sessions.js';
+const encoder = new TextEncoder();
+const headers = {'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
+const json = (status, value) => new Response(JSON.stringify(value), {status, headers:{...headers,'content-type':'application/json; charset=utf-8'}});
+const fail = (status, message) => json(status, {error:message});
+const segment = s => s && s !== '.' && s !== '..' && !/[\x00-\x1f\x7f\\]/.test(s);
+function path(value) {
+  if (typeof value !== 'string' || encoder.encode(value).length > 768) return false;
+  return value.split('/').every(segment);
+}
+function validPrefix(value) {
+  return typeof value === 'string' && (value === '' || path(value.endsWith('/') ? value.slice(0,-1) : value)) && encoder.encode(value).length <= 768;
+}
+function one(url, name, fallback) {
+  const values=url.searchParams.getAll(name);
+  return values.length === 0 ? fallback : values.length === 1 ? values[0] : null;
+}
+export async function ownerR2Request(request, env) {
+  if (env?.KOVA_EXPERIMENTAL_V2 !== 'enabled' || env?.KOVA_EXPERIMENTAL_R2_V2 !== 'enabled') return fail(404,'Not found');
+  const url=new URL(request.url), listing=url.pathname==='/v2/r2/objects', object=url.pathname==='/v2/r2/object';
+  if (!listing && !object) return fail(404,'Not found');
+  if (request.method !== 'GET' && !(object && request.method === 'HEAD')) return fail(405,'Method not allowed');
+  if (!env.DB || !env.R2) return fail(503,'Experimental backend is not configured');
+  const token=sessionFromRequest(request, env);
+  if (!token) return fail(401,'Unauthorized');
+  let user;
+  try { user=await authenticateSession(env.DB,token); } catch { return fail(503,'Experimental backend unavailable'); }
+  if (!user) return fail(401,'Unauthorized');
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(user)) return fail(503,'Experimental backend unavailable');
+  const root=`kova-users/${user}/`;
+  try {
+    if (listing) {
+      const prefix=one(url,'prefix',''), cursor=one(url,'cursor','');
+      if (!validPrefix(prefix) || typeof cursor !== 'string' || cursor.length>4096 || /[\x00-\x1f\x7f]/.test(cursor)) return fail(400,'Invalid request');
+      const options={prefix:root+prefix,limit:100}; if (cursor) options.cursor=cursor;
+      const result=await env.R2.list(options);
+      if (!Array.isArray(result.objects) || (result.truncated && (typeof result.cursor !== 'string' || !result.cursor || result.cursor.length>4096))) throw Error('Invalid listing');
+      const objects=result.objects.map(item=>{
+        if (typeof item.key !== 'string' || !item.key.startsWith(root+prefix) || !path(item.key.slice(root.length)) || !Number.isSafeInteger(item.size) || item.size<0 || !(item.uploaded instanceof Date) || Number.isNaN(item.uploaded.getTime())) throw Error('Invalid listing');
+        return {key:item.key.slice(root.length),size:item.size,uploaded:item.uploaded.toISOString()};
+      });
+      return json(200,{objects,cursor:result.truncated ? result.cursor : null});
+    }
+    const key=one(url,'key',null);
+    if (!path(key)) return fail(400,'Invalid request');
+    const found=request.method === 'HEAD' ? await env.R2.head(root+key) : await env.R2.get(root+key);
+    if (!found) return fail(404,'Not found');
+    if (!Number.isSafeInteger(found.size) || found.size<0 || (request.method === 'GET' && !found.body)) throw Error('Invalid metadata');
+    return new Response(request.method === 'HEAD' ? null : found.body, {status:200, headers:{...headers,'content-type':'application/octet-stream','content-disposition':'attachment','content-length':String(found.size)}});
+  } catch { return fail(502,'Storage request failed'); }
+}
