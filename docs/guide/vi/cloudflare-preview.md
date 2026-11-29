@@ -20,6 +20,8 @@ Mở `http://127.0.0.1:8787/` trên **chính máy chạy Wrangler**. Đây là c
 
 Khi backend thử nghiệm được cấu hình riêng và có tài khoản đã cấp trước, nút đăng nhập Google mở luồng thử nghiệm. Bật `KOVA_EXPERIMENTAL_BROWSER_AUTH=enabled` cùng các flag đăng nhập thử nghiệm: sau callback, trình duyệt quay về giao diện với cookie phiên Secure, HttpOnly. Nhập bearer token thủ công vẫn dành cho thử nghiệm; nếu không bật flag này, callback trả bearer token dạng JSON. **Không gửi token vào chat, URL, log hoặc ảnh chụp màn hình.** Đăng nhập này chưa phù hợp người dùng thật.
 
+Giao diện bỏ kết quả kết nối cũ và không bắt đầu tải xuống trên trình duyệt nếu phiên đã đổi. Điều này không hủy thao tác đã gửi tới nhà cung cấp hoặc thu hồi quyền của nhà cung cấp. Nếu đăng xuất lỗi, giao diện báo lỗi và vẫn giữ phiên đang hiển thị; hãy thử lại.
+
 Sau đăng nhập, chọn kết nối để duyệt thư mục; nút **Xem thêm** lấy trang tiếp theo. Có thể thử thêm Dropbox bằng access token ngắn hạn của tài khoản thử nghiệm. Nút kết nối Google Drive và Dropbox mở cửa sổ riêng khi các flag OAuth tương ứng được cấu hình; sau khi callback hoàn tất, trở lại trang và bấm **Làm mới**. Chỉ bắt đầu một luồng kết nối cho mỗi nhà cung cấp tại một thời điểm trên cùng trình duyệt. Xóa kết nối chỉ xóa thông tin tại Kova, không tự thu hồi quyền ở Google/Dropbox; hãy thu hồi riêng trong tài khoản nhà cung cấp. Tải tệp qua giao diện thử nghiệm giới hạn 8 MiB; tệp Google Workspace được yêu cầu xuất PDF và có thể không được hỗ trợ cho mọi loại tài liệu.
 
 ## 3. Thiết lập backend và kiểm tra an toàn
@@ -54,3 +56,23 @@ khoản. PROPFIND trả bộ thuộc tính cố định, không chọn theo body
 chỉ kiểm tra tồn tại với tối đa một mục. Tên không hợp lệ trong XML 1.0 bị từ
 chối thay vì tạo XML sai định dạng. Đã thử với
 mock và workerd/R2 giả lập, chưa thử client WebDAV hay R2 thật.
+
+## Git build Cloudflare nhận nhầm Astro thay vì Kova
+
+Nếu Worker kết nối Git chạy `npx wrangler deploy` từ gốc repo mà không có cấu
+hình Worker, Wrangler có thể tự nhận Astro và thiết lập rồi báo thiếu
+`public/.assetsignore`. Đây là cấu hình sai, không chứng minh Worker Kova đã
+build. Không tạo file đó chỉ để vượt lỗi: có thể deploy nhầm tài liệu thay vì
+Kova. Tài liệu Starlight build ra `docs/starlight/dist` và được xuất bản trên
+GitHub Pages; đó không phải ứng dụng Cloudflare. Dừng deploy tự động trên
+`kova-inc` và kiểm tra phiên bản đang phục vụ trong Cloudflare. Không trỏ build
+Astro tại gốc vào Worker hiện có hoặc dùng dữ liệu production.
+
+Kết nối Git không cần nút deploy, nhưng backend độc lập
+`deploy/cloudflare-native` vẫn thử nghiệm, chưa thể thay Render. Cấu hình cô
+lập phải chỉ định rõ entry point Worker, assets và các binding đã cấp; xem
+[hướng dẫn cô lập](./cloudflare-isolated) chỉ dành cho **Worker thử nghiệm mới**.
+Build hoặc `/ping` thành công không chứng minh đăng nhập, storage, bảo mật hay
+tương thích AList. Các API R2 đọc theo chủ sở hữu thử nghiệm được mô tả trong
+`deploy/cloudflare-native/README.md` của repo; chúng chưa nối với UI và chưa
+phù hợp production.

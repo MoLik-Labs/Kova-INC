@@ -20,6 +20,8 @@ Open `http://127.0.0.1:8787/` on **the machine running Wrangler**. This is a loc
 
 When a separately configured test backend and pre-provisioned account are available, the Google sign-in button starts an experimental flow. Enable `KOVA_EXPERIMENTAL_BROWSER_AUTH=enabled` alongside the experimental login flags: after the callback, the browser returns to the interface with an HttpOnly secure session cookie. A manually entered bearer token remains available for testing; without the browser-auth flag the callback returns a bearer token as JSON. **Never send tokens in chat, URLs, logs or screenshots.** This experimental login is not suitable for real users.
 
+The interface discards stale connection results and suppresses a pending browser download if the session changes. This does not cancel provider operations already in flight or revoke provider grants. If logout fails, the interface reports an error and keeps the session visible; try again.
+
 After sign-in, select a connection to browse folders and use **Load more** for the next page. You can test adding Dropbox using a short-lived token from a test account. The Google Drive and Dropbox connection buttons open separate windows when their respective OAuth flags are configured; after a callback completes, return and **Refresh**. Only start one connection flow per provider at a time in the same browser. Removing a connection only removes it from Kova, not from Google or Dropbox; revoke provider access separately. UI downloads are limited to 8 MiB; Google Workspace files request PDF export, which Google may not support for every document type.
 
 ## 3. Backend setup and safety
@@ -64,3 +66,25 @@ requested property selection and returns a fixed set; bodies are limited to
 a single R2 listing page; Depth 0 uses a one-item existence check. Names that
 cannot be represented in XML 1.0 are rejected rather than emitted as malformed XML. Mock and workerd/R2 emulator tests passed; actual WebDAV
 clients and real R2 have not been tested.
+
+## Cloudflare Git build picks Astro instead of Kova
+
+If a Git-connected Worker runs `npx wrangler deploy` from the repository root
+without a Worker configuration, Wrangler may detect Astro and attempt to set it
+up, then fail with `public/.assetsignore` missing. This is a configuration
+mismatch, not proof that the Kova Worker was built. Do not add that file just
+to make the deploy pass: it could deploy the documentation instead of Kova.
+The Starlight documentation builds to `docs/starlight/dist` and is published by
+GitHub Pages; it is not the Cloudflare application. Stop automatic deployments
+on `kova-inc` and check the active version in Cloudflare. Do not point the root
+Astro build at an existing Worker or expose production data.
+
+Git integration does not need a deploy button, but the independent
+`deploy/cloudflare-native` backend is still experimental and not ready to
+replace Render. Its isolated config requires an explicit Worker entry point,
+assets and correctly provisioned bindings; see the [isolated guide](./cloudflare-isolated).
+That guide is for a **new test Worker only**. A successful build or `/ping` is
+not evidence of login, storage, security or AList parity. The experimental
+owner-scoped R2 read endpoints are documented in the repository's
+`deploy/cloudflare-native/README.md`; they are not connected to the UI and are
+not suitable for production.

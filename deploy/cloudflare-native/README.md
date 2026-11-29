@@ -358,3 +358,29 @@ R2 emulator, not actual Cloudflare R2 or real WebDAV clients.
 
 For source references, license notices, and remaining compatibility gates see
 [`docs/architecture/cloudflare-reference-audit.md`](../../docs/architecture/cloudflare-reference-audit.md).
+
+## Experimental owner-scoped R2 reads
+
+A separate, **disabled-by-default** experiment exposes `GET /v2/r2/objects`
+(optional `prefix` and opaque `cursor`) and `GET`/`HEAD /v2/r2/object?key=...`.
+It requires both `KOVA_EXPERIMENTAL_V2=enabled` and
+`KOVA_EXPERIMENTAL_R2_V2=enabled`, an isolated D1 with migrations 0001 and
+0002, an established live session, and an isolated R2 binding named `R2`.
+It runs in the Worker directly, not through a Render proxy. The server derives
+`kova-users/<authenticated-user-id>/` itself and never accepts a client-selected
+owner. Listing returns up to 100 keys without the internal prefix; GET is an
+attachment. Keys must have nonempty, non-dot path segments without control
+characters or backslashes. Directory marker keys ending in `/` and other names
+outside these restrictions make a listing fail instead of being silently omitted.
+
+This is **read-only**, not integrated with the UI, not an AList-compatible
+storage driver and not a complete multi-user permission model. There is no
+provisioning UI, upload, deletion, quota, sharing, nested directory listing,
+range support, throttling or production-ready authentication. Access is per
+user ID, not path-scoped roles. Never reuse a deleted user ID while its objects
+remain: a new user with the same ID would inherit that prefix. Revoking a
+session does not cancel an R2 request or stream already in flight. The legacy
+`/v1` bearer API and R2 administrators can access the **whole bucket**; these
+routes do not restrict them. Do not enable it on `kova-inc`, or with production
+accounts or data. Mock and local workerd/D1/R2 tests are not real Cloudflare,
+client, security or migration validation.

@@ -8,6 +8,7 @@ import { connectedDriveRequest } from './connected-drive.js';
 import { googleOauthRequest } from './google-oauth.js';
 import { googleLoginRequest } from './google-login.js';
 import { r2WebdavRequest } from './r2-webdav.js';
+import { ownerR2Request } from './owner-r2.js';
 
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 const json = (status, payload) => new Response(JSON.stringify(payload), {
@@ -58,6 +59,7 @@ export async function handleRequest(request, env) {
   if (url.pathname.startsWith('/v2/google-drive/oauth/')) return googleOauthRequest(request, env);
   if (url.pathname.startsWith('/v2/dropbox/oauth/')) return dropboxOauthRequest(request, env);
   if (url.pathname.startsWith('/v2/dropbox/')) return connectedDropboxRequest(request, env);
+  if (url.pathname.startsWith('/v2/r2/')) return ownerR2Request(request, env);
   if (url.pathname.startsWith('/v2/')) return connectedDriveRequest(request, env);
   if (typeof env?.KOVA_NATIVE_TOKEN !== 'string' || env.KOVA_NATIVE_TOKEN.length < 32 || env.KOVA_NATIVE_TOKEN.length > 1024) {
     return json(503, { error: 'Experimental backend is not configured' });
