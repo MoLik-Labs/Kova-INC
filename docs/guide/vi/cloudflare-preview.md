@@ -20,6 +20,8 @@ Mở `http://127.0.0.1:8787/` trên **chính máy chạy Wrangler**. Đây là c
 
 Khi backend thử nghiệm được cấu hình riêng và có tài khoản đã cấp trước, nút đăng nhập Google mở luồng thử nghiệm. Bật `KOVA_EXPERIMENTAL_BROWSER_AUTH=enabled` cùng các flag đăng nhập thử nghiệm: sau callback, trình duyệt quay về giao diện với cookie phiên Secure, HttpOnly. Nhập bearer token thủ công vẫn dành cho thử nghiệm; nếu không bật flag này, callback trả bearer token dạng JSON. **Không gửi token vào chat, URL, log hoặc ảnh chụp màn hình.** Đăng nhập này chưa phù hợp người dùng thật.
 
+Giao diện bỏ kết quả kết nối cũ và không bắt đầu tải xuống trên trình duyệt nếu phiên đã đổi. Điều này không hủy thao tác đã gửi tới nhà cung cấp hoặc thu hồi quyền của nhà cung cấp. Nếu đăng xuất lỗi, giao diện báo lỗi và vẫn giữ phiên đang hiển thị; hãy thử lại.
+
 Sau đăng nhập, chọn kết nối để duyệt thư mục; nút **Xem thêm** lấy trang tiếp theo. Có thể thử thêm Dropbox bằng access token ngắn hạn của tài khoản thử nghiệm. Nút kết nối Google Drive và Dropbox mở cửa sổ riêng khi các flag OAuth tương ứng được cấu hình; sau khi callback hoàn tất, trở lại trang và bấm **Làm mới**. Chỉ bắt đầu một luồng kết nối cho mỗi nhà cung cấp tại một thời điểm trên cùng trình duyệt. Xóa kết nối chỉ xóa thông tin tại Kova, không tự thu hồi quyền ở Google/Dropbox; hãy thu hồi riêng trong tài khoản nhà cung cấp. Tải tệp qua giao diện thử nghiệm giới hạn 8 MiB; tệp Google Workspace được yêu cầu xuất PDF và có thể không được hỗ trợ cho mọi loại tài liệu.
 
 ## 3. Thiết lập backend và kiểm tra an toàn
