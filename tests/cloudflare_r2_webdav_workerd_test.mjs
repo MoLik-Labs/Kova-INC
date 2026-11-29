@@ -26,6 +26,11 @@ try {
   assert.equal(listing.status, 207);
   const body = await listing.text();
   assert.match(body, /one\.txt/); assert.match(body, /sub\//); assert.doesNotMatch(body, /hidden|test-root/);
+  const folder = await request('/dav/sub/', 'PROPFIND', {depth:'0'});
+  assert.equal(folder.status, 207);
+  assert.doesNotMatch(await folder.text(), /two\.txt/);
+  assert.equal((await request('/dav/missing/', 'PROPFIND', {depth:'0'})).status, 404);
+  assert.equal((await request('/dav/%EF%BF%BE', 'PROPFIND', {depth:'0'})).status, 400);
   const get = await request('/dav/one.txt', 'GET');
   assert.equal(get.status, 200); assert.equal(await get.text(), 'hello');
   assert.equal((await request('/dav/one.txt', 'PUT')).status, 405);

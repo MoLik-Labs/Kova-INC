@@ -4,7 +4,7 @@ const encoder = new TextEncoder();
 const reply = (status, text = '', extra = {}) => new Response(text || null, {status, headers: {
   'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', ...extra,
 }});
-const validSegment = s => s && s !== '.' && s !== '..' && !/[\x00-\x1f\x7f/\\]/.test(s);
+const validSegment = s => s && s !== '.' && s !== '..' && !/[\x00-\x1f\x7f/\\\uFFFE\uFFFF\uD800-\uDFFF]/u.test(s);
 const xmlEscape = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 
 async function equalDigest(a, b) {
@@ -93,10 +93,10 @@ export async function r2WebdavRequest(request, env) {
     if (!directory) file = await env.R2.head(key);
     if (file) return reply(207, `<?xml version="1.0" encoding="utf-8"?><D:multistatus xmlns:D="DAV:">${propertyResponse(parsed.segments, false, file)}</D:multistatus>`, {'content-type': 'application/xml; charset=utf-8'});
     const dirPrefix = parsed.segments.length ? key + '/' : prefix;
-    const list = await env.R2.list({prefix: dirPrefix, delimiter: '/', limit: 1000});
-    if (list.truncated) return reply(507, 'Directory exceeds listing limit');
+    const list = await env.R2.list({prefix: dirPrefix, delimiter: '/', limit: depth === '0' ? 1 : 1000});
+    if (depth === '1' && list.truncated) return reply(507, 'Directory exceeds listing limit');
     const objects = list.objects || [], dirs = list.delimitedPrefixes || [];
-    if (parsed.segments.length && !objects.length && !dirs.length) return reply(404);
+    if (parsed.segments.length && !objects.length && !dirs.length && !list.truncated) return reply(404);
     const children = [];
     if (depth === '1') {
       for (const obj of objects) {

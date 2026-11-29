@@ -15,7 +15,7 @@ const bucket = {
   async get(key) { accesses.push(['get', key]); const metadata = object(key); return metadata ? { ...metadata, body: new Response(fixtures.get(key)).body } : null; },
   async list({prefix, delimiter, limit, cursor}) {
     accesses.push(['list', prefix]);
-    assert.equal(delimiter, '/'); assert.equal(limit, 1000); assert.equal(cursor, undefined);
+    assert.equal(delimiter, '/'); assert.ok(limit === 1 || limit === 1000); assert.equal(cursor, undefined);
     const objects = [], prefixes = new Set();
     for (const key of fixtures.keys()) if (key.startsWith(prefix)) {
       const remain = key.slice(prefix.length), slash = remain.indexOf('/');
@@ -59,4 +59,17 @@ const unsafe = { ...env, KOVA_DAV_PREFIX: '' };
 assert.equal((await handleRequest(req(), unsafe)).status, 503);
 const paged = { ...env, R2: { ...bucket, async list() {return {objects: [], delimitedPrefixes: [], truncated: true, cursor:'more'};} } };
 assert.equal((await handleRequest(req('/dav/', 'PROPFIND', {depth: '1'}), paged)).status, 507);
+// Depth 0 needs only an existence check, not a full enumeration.
+const huge = {...env, R2: {...bucket, async list(options) {
+  assert.equal(options.limit, 1);
+  return {objects: [object('sandbox/folder/other.txt')], delimitedPrefixes: [], truncated: true};
+}}};
+assert.equal((await handleRequest(req('/dav/folder/', 'PROPFIND', {depth:'0'}), huge)).status, 207);
+// XML 1.0 forbids these Unicode code points even after escaping.
+assert.equal((await handleRequest(req('/dav/%EF%BF%BE', 'PROPFIND', {depth:'0'}), env)).status, 400);
+assert.equal((await handleRequest(req('/dav/%F0%9F%98%80', 'GET'), env)).status, 404);
+const invalidName = {...env, R2: {...bucket, async list() {
+  return {objects: [{key: 'sandbox/bad\uffff', size: 1}], delimitedPrefixes: [], truncated: false};
+}}};
+assert.equal((await handleRequest(req('/dav/', 'PROPFIND', {depth:'1'}), invalidName)).status, 502);
 console.log('Experimental R2 WebDAV authorization, confinement, bounds and read-only tests passed');
