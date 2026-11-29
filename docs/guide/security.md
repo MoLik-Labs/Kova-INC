@@ -33,3 +33,24 @@ Requests with an `Origin` header are rejected, including same-origin browser cli
 Opt in by setting `KOVA_VIRUSTOTAL_API_KEY` in the service's secret environment and restarting. Do not put the key in source code, `config.json`, URLs, or chat. This is an admin-only API, not yet a web UI feature. Send an authenticated `POST /api/admin/security/virustotal` with JSON `{ "sha256": "<64 hex characters>" }`. The response uses the usual API envelope; `data` contains aggregate `malicious`, `suspicious`, `harmless`, `undetected`, `timeout` counts and `last_analysis_date` (Unix seconds). A `404` envelope code means no existing report, **not** a clean file. No result proves safety; reports can be old or incomplete.
 
 This sends the supplied hash to VirusTotal only after an explicit request; it does **not** read, hash, upload or scan files. A hash can still reveal that a known file is of interest, so obtain appropriate authorization before lookup. The key is never returned by this endpoint or written to config. Requests use a fixed HTTPS destination, certificate verification, no redirects, a 10-second timeout and a 1 MiB response cap. A process-local 16-second minimum between requests is a courtesy throttle, **not** a daily quota or a shared limit across restarts, replicas or other applications using the same key. VirusTotal's [public API terms and quota](https://docs.virustotal.com/v2.0/reference/public-vs-private-api) prohibit use in commercial products, services or business workflows and describe 4 requests/minute and 500/day; verify your own license and current terms. Real VirusTotal connectivity and provider response behavior have not been tested here.
+
+## Protect the configuration and encryption key
+
+The native server stops rather than generating a replacement key if an existing
+`config.json` is unreadable or malformed, or if its signing/encryption key is
+missing or too short while the configured SQLite database, WAL or SHM exists.
+It also refuses to recreate a missing config when the default `data.db` or its
+WAL/SHM exists. This prevents an automatic key change from making stored
+credentials and OTP secrets unreadable. If startup reports that configuration
+cannot be loaded safely, preserve the data directory and restore the **matching**
+`config.json`, database and any external `ALIST_JWT_SECRET` from a verified
+backup; do not delete the database or generate a new secret to silence the
+error. A manually created configuration without a key can only bootstrap when
+its configured database and journal files do not exist.
+
+This guard cannot detect an external database at a nondefault path when the
+entire config is missing, nor can it detect loss of both files on an ephemeral
+filesystem. It does not verify that an externally supplied secret is the right
+one. Render Free can still lose all local state after a restart or spin-down;
+back up off-host and regularly test recovery. The configuration and backup
+contain secrets and must remain private.

@@ -79,6 +79,7 @@ bool AppConfig::load_or_create(const std::string& data_dir_override) {
 
     std::error_code ec;
     std::filesystem::create_directories(data_dir, ec);
+    if (ec) return false;
     ::chmod(data_dir.c_str(), 0700);
 
     db_file  = data_dir + "/data.db";
@@ -87,12 +88,25 @@ bool AppConfig::load_or_create(const std::string& data_dir_override) {
     std::string cfg_path = data_dir + "/config.json";
 
     bool need_save = false;
-    if (std::filesystem::exists(cfg_path, ec)) {
+    const bool cfg_exists = std::filesystem::exists(cfg_path, ec);
+    if (ec) return false;
+    if (!cfg_exists) {
+        const auto link_status = std::filesystem::symlink_status(cfg_path, ec);
+        if (std::filesystem::is_symlink(link_status) || (ec && ec != std::errc::no_such_file_or_directory)) return false;
+        ec.clear();
+    }
+    if (cfg_exists) {
+        if (!std::filesystem::is_regular_file(cfg_path, ec) || ec) return false;
+        const auto config_size = std::filesystem::file_size(cfg_path, ec);
+        if (ec || config_size > 1024 * 1024) return false;
         std::ifstream ifs(cfg_path);
+        if (!ifs) return false;
         std::ostringstream ss;
         ss << ifs.rdbuf();
+        if (ifs.bad()) return false;
         auto j = JsonValue::parse(ss.str());
-        if (j && j->is_object()) {
+        if (!j || !j->is_object()) return false;
+        {
             site_url          = j->get("site_url").as_str(site_url);
             jwt_secret        = j->get("jwt_secret").as_str(jwt_secret);
             token_expires_in  = bounded_int(j->get("token_expires_in"), token_expires_in, 1, 87600);
@@ -128,14 +142,18 @@ bool AppConfig::load_or_create(const std::string& data_dir_override) {
     }
 
     if (jwt_secret.size() < 32) {
+        // The secret also encrypts provider credentials and OTP seeds. Never
+        // silently replace it when a SQLite database or WAL may already exist.
+        for (const auto& existing : {db_file, db_file + "-wal", db_file + "-shm"}) {
+            const bool present = std::filesystem::exists(existing, ec);
+            if (ec || present) return false;
+        }
         jwt_secret = random_hex(32); // 256-bit CSPRNG secret
         need_save = true;
     }
 
     // Persist file-backed config before applying transient environment overrides
-    if (need_save) {
-        save(cfg_path);
-    }
+    if (need_save && !save(cfg_path)) return false;
 
     // Environment variable overrides (Docker / Render / Cloud / CI friendly)
     address          = env_or("ALIST_ADDR", env_or("ADDR", address));

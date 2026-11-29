@@ -69,7 +69,10 @@ int main(int argc, char** argv) {
     if (!pos_args.empty()) subcmd = pos_args[0];
 
     alist::AppConfig cfg;
-    cfg.load_or_create(data_dir);
+    if (!cfg.load_or_create(data_dir)) {
+        std::fprintf(stderr, "Fatal: Cannot safely load or create config.json. Restore the matching configuration and signing key from a verified backup; do not overwrite existing data.\n");
+        return 1;
+    }
     if (port_override > 0) cfg.http_port = port_override;
     if (debug_flag) cfg.debug = true;
 
