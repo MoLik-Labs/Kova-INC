@@ -130,6 +130,18 @@ class BackupTests(unittest.TestCase):
                 objects[self.path] = self.rfile.read(int(self.headers['Content-Length']))
                 self.send_response(201); self.end_headers()
             def do_GET(self):
+                assert self.headers.get('Authorization') == 'Basic dGVzdC11c2VyOnRlc3QtcGFzc3dvcmQ='
+                assert self.headers.get('Accept-Encoding') == 'identity'
+                if self.path.endswith('/unknown.kvbak'):
+                    self.send_response(200); self.end_headers(); self.wfile.write(b'x' * 1025); return
+                if self.path.endswith('/oversize.kvbak'):
+                    self.send_response(200); self.send_header('Content-Length', str(b.MAX_ARCHIVE + 1)); self.end_headers(); return
+                if self.path.endswith('/encoded.kvbak'):
+                    self.send_response(200); self.send_header('Content-Encoding', 'gzip'); self.end_headers(); return
+                if self.path.endswith('/truncated.kvbak'):
+                    self.send_response(200); self.send_header('Content-Length', '500'); self.end_headers(); self.wfile.write(b'only a few bytes'); return
+                if self.path.startswith('/redirect/'):
+                    self.send_response(302); self.send_header('Location', 'https://elsewhere.example/'); self.end_headers(); return
                 data = objects.get(self.path)
                 if data is not None and settings['corrupt']:
                     data = bytes([data[0] ^ 1]) + data[1:]
@@ -147,6 +159,60 @@ class BackupTests(unittest.TestCase):
             url = f'https://localhost:{server.server_port}/secure%20folder'
             b.upload_webdav(self.archive, url, creds, self.key, connection_factory=factory)
             self.assertEqual(objects['/secure%20folder/backup.kvbak'], self.archive.read_bytes())
+            downloaded = self.out / 'downloaded.kvbak'
+            b.download_webdav('backup.kvbak', downloaded, self.key, url, creds, connection_factory=factory)
+            self.assertEqual(downloaded.read_bytes(), self.archive.read_bytes())
+            self.assertEqual(downloaded.stat().st_mode & 0o777, 0o600)
+            protected = self.out / 'existing-link.kvbak'
+            protected.symlink_to(downloaded)
+            with self.assertRaises(FileExistsError):
+                b.download_webdav('backup.kvbak', protected, self.key, url, creds, connection_factory=factory)
+            self.assertTrue(protected.is_symlink())
+            self.assertEqual(downloaded.read_bytes(), self.archive.read_bytes())
+            recovered = self.root / 'download-restored'
+            b.restore(downloaded, self.key, recovered)
+            with sqlite3.connect(recovered / 'data.db') as con:
+                self.assertEqual(con.execute('SELECT value FROM example').fetchone(), ('secret-in-wal',))
+            with self.assertRaises(FileExistsError):
+                b.download_webdav('backup.kvbak', downloaded, self.key, url, creds, connection_factory=factory)
+            with self.assertRaises(ValueError):
+                b.download_webdav('../backup.kvbak', self.out / 'bad.kvbak', self.key, url, creds, connection_factory=factory)
+            with self.assertRaises(RuntimeError):
+                b.download_webdav('missing.kvbak', self.out / 'missing.kvbak', self.key, url, creds, connection_factory=factory)
+            self.assertFalse((self.out / 'missing.kvbak').exists())
+            settings['corrupt'] = True
+            with self.assertRaises(Exception):
+                b.download_webdav('backup.kvbak', self.out / 'corrupt.kvbak', self.key, url, creds, connection_factory=factory)
+            self.assertFalse((self.out / 'corrupt.kvbak').exists())
+            settings['corrupt'] = False
+            wrong_key = self.keys / 'wrong-key'; b.create_key(wrong_key)
+            with self.assertRaises(Exception):
+                b.download_webdav('backup.kvbak', self.out / 'wrong-key.kvbak', wrong_key, url, creds, connection_factory=factory)
+            self.assertFalse((self.out / 'wrong-key.kvbak').exists())
+            for name in ('oversize.kvbak', 'encoded.kvbak', 'truncated.kvbak'):
+                with self.assertRaises((RuntimeError, http.client.IncompleteRead)):
+                    b.download_webdav(name, self.out / name, self.key, url, creds, connection_factory=factory)
+                self.assertFalse((self.out / name).exists())
+            old_limit = b.MAX_ARCHIVE
+            try:
+                b.MAX_ARCHIVE = 1024
+                with self.assertRaises(RuntimeError):
+                    b.download_webdav('unknown.kvbak', self.out / 'unknown.kvbak', self.key, url, creds, connection_factory=factory)
+                self.assertFalse((self.out / 'unknown.kvbak').exists())
+            finally:
+                b.MAX_ARCHIVE = old_limit
+            with self.assertRaises(RuntimeError):
+                b.download_webdav('backup.kvbak', self.out / 'redirect.kvbak', self.key,
+                                  f'https://localhost:{server.server_port}/redirect', creds, connection_factory=factory)
+            with self.assertRaises(ValueError):
+                b.download_webdav('backup.kvbak', self.keys / 'unsafe.kvbak', self.key, url, creds, connection_factory=factory)
+            self.assertFalse(list(self.out.glob('.kova-download-*')))
+            script = Path(__file__).resolve().parents[1] / 'tools/backup/kova_backup.py'
+            env = {**os.environ, 'SSL_CERT_FILE': str(cert_file)}
+            cli_download = self.out / 'cli-downloaded.kvbak'
+            result = subprocess.run([sys.executable, str(script), 'download-webdav', 'backup.kvbak', str(cli_download), str(self.key), url, str(creds)], env=env, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            self.assertEqual(cli_download.read_bytes(), self.archive.read_bytes())
             with self.assertRaises(RuntimeError): b.upload_webdav(self.archive, url, creds, self.key, connection_factory=factory)
             with self.assertRaises(RuntimeError): b.upload_webdav(self.archive, f'https://localhost:{server.server_port}/redirect', creds, self.key, connection_factory=factory)
             second = self.out / 'second.kvbak'; b.backup(self.data, second, self.key)

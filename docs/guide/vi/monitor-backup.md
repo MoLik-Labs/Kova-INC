@@ -97,4 +97,13 @@ Muốn chạy lịch với WebDAV, dùng lệnh `schedule` phía trên và thêm
 --webdav-url 'https://webdav-cua-ban.example/thu-muc-backup' --webdav-credentials "$HOME/kova-keys/webdav.json"
 ```
 
-Mỗi lần chụp dùng tên ngẫu nhiên mới; tool xác thực bản mã hóa local, HEAD kiểm tra tên chưa tồn tại, PUT với `If-None-Match: *`, sau đó GET và so sánh SHA-256 byte-for-byte. Một số WebDAV có thể bỏ qua điều kiện PUT; HEAD không loại được race nên dùng thư mục riêng và không để nhiều client ghi cùng tên. Khi lỗi upload/verify, bản local vẫn còn; tool không xóa bản cũ hay tự tải lại bản remote. Để khôi phục, tải ciphertext về bằng client WebDAV an toàn, chạy `verify` và `restore` với key riêng. Luồng này đã thử TLS cục bộ và dữ liệu giả, **chưa thử với WebDAV của bạn**. Không cung cấp mật khẩu, credential file hay key cho tôi.
+Mỗi lần chụp dùng tên ngẫu nhiên mới; tool xác thực bản mã hóa local, HEAD kiểm tra tên chưa tồn tại, PUT với `If-None-Match: *`, sau đó GET và so sánh SHA-256 byte-for-byte. Một số WebDAV có thể bỏ qua điều kiện PUT; HEAD không loại được race nên dùng thư mục riêng và không để nhiều client ghi cùng tên. Khi lỗi upload/verify, bản local vẫn còn; tool không xóa bản cũ.
+
+Để khôi phục, chỉ định đúng tên backup trên WebDAV (tool không liệt kê hoặc tự chọn bản mới nhất) và một tên file local **chưa tồn tại**:
+
+```sh
+.venv/bin/python tools/backup/kova_backup.py download-webdav first.kvbak "$HOME/kova-backups/recovered.kvbak" "$HOME/kova-keys/backup.key" 'https://webdav-cua-ban.example/thu-muc-backup' "$HOME/kova-keys/webdav.json"
+.venv/bin/python tools/backup/kova_backup.py restore "$HOME/kova-backups/recovered.kvbak" "$HOME/kova-keys/backup.key" "$HOME/kova-temp/restore-test"
+```
+
+Lệnh tải dùng HTTPS Basic, không chuyển hướng, giới hạn kích thước ciphertext, xác thực AES-GCM và kiểm tra SQLite trước khi lưu; không ghi đè. Tool không tự tìm, khôi phục hay xóa backup. Như `verify`, bước kiểm tra SQLite ghi dữ liệu plaintext tạm dưới `TMPDIR`; backup lớn cũng có thể dùng hàng trăm MiB RAM. Tải thất bại không thay file đã có. Luồng này đã thử TLS cục bộ và dữ liệu giả, **chưa thử với WebDAV của bạn**. Kiểm tra toàn vẹn thành công không chứng minh backup còn mới, đầy đủ, đăng nhập được hay đã chứa file mount/secret bên ngoài. Cần thử khôi phục trong môi trường cô lập. Không cung cấp mật khẩu, credential file hay key cho tôi.

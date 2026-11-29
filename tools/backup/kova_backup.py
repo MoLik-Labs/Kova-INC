@@ -164,6 +164,62 @@ def upload_webdav(archive: Path, url: str, credentials_path: Path, key_path: Pat
         conn.close()
 
 
+def download_webdav(name: str, output: Path, key_path: Path, url: str, credentials_path: Path,
+                    connection_factory=http.client.HTTPSConnection) -> None:
+    """Retrieve an encrypted snapshot, authenticate it, then publish without overwrite."""
+    hostname, port, base = webdav_destination(url)
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}\.kvbak', name):
+        raise ValueError('invalid backup filename for WebDAV')
+    parent = output.parent.resolve(strict=True)
+    parent_stat = parent.stat()
+    if parent_stat.st_uid != os.geteuid() or parent_stat.st_mode & 0o077:
+        raise ValueError('backup directory must be private and owned by the current user')
+    if key_path.parent.resolve(strict=True) == parent:
+        raise ValueError('store the backup key separately from backups')
+    user, password = read_webdav_credentials(credentials_path)
+    token = base64.b64encode((user + ':' + password).encode('utf-8')).decode('ascii')
+    remote = base.rstrip('/') + '/' + quote(name, safe='-._~')
+    conn = connection_factory(hostname, port, timeout=60, context=ssl.create_default_context())
+    try:
+        conn.request('GET', remote, headers={'Authorization': 'Basic ' + token, 'Accept-Encoding': 'identity'})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise RuntimeError('WebDAV download failed')
+        encoding = response.getheader('Content-Encoding')
+        if encoding and encoding.lower().strip() != 'identity':
+            raise RuntimeError('WebDAV download has unexpected encoding')
+        length = response.getheader('Content-Length')
+        if length is not None:
+            if not re.fullmatch(r'[0-9]{1,10}', length) or int(length) > MAX_ARCHIVE:
+                raise RuntimeError('WebDAV download exceeds size limit or has invalid length')
+            expected = int(length)
+        else:
+            expected = None
+        payload = bytearray()
+        while True:
+            chunk = response.read(min(65536, MAX_ARCHIVE + 1 - len(payload)))
+            if not chunk: break
+            payload.extend(chunk)
+            if len(payload) > MAX_ARCHIVE:
+                raise RuntimeError('WebDAV download exceeds size limit')
+        if expected is not None and len(payload) != expected:
+            raise RuntimeError('WebDAV download truncated')
+    finally:
+        conn.close()
+    # Never publish unauthenticated or invalid data, and never expose plaintext
+    # to this directory. SQLite integrity verification uses private TMPDIR.
+    unpack_data(bytes(payload), key_path)
+    fd, temp = tempfile.mkstemp(prefix='.kova-download-', dir=parent)
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.link(temp, parent / output.name, follow_symlinks=False)
+    finally:
+        os.unlink(temp)
+
+
 def db_integrity(data: bytes) -> None:
     # Serialized SQLite snapshots may retain WAL-mode header flags, which
     # SQLite cannot deserialize into :memory:. Validate in a private temporary
@@ -311,6 +367,7 @@ def main() -> int:
     verify = sub.add_parser('verify'); verify.add_argument('archive', type=Path); verify.add_argument('key', type=Path)
     recover = sub.add_parser('restore'); recover.add_argument('archive', type=Path); recover.add_argument('key', type=Path); recover.add_argument('new_dir', type=Path)
     upload = sub.add_parser('upload-webdav'); upload.add_argument('archive', type=Path); upload.add_argument('key', type=Path); upload.add_argument('url'); upload.add_argument('credentials', type=Path)
+    download = sub.add_parser('download-webdav'); download.add_argument('name'); download.add_argument('output', type=Path); download.add_argument('key', type=Path); download.add_argument('url'); download.add_argument('credentials', type=Path)
     schedule = sub.add_parser('schedule'); schedule.add_argument('data', type=Path); schedule.add_argument('output_dir', type=Path); schedule.add_argument('key', type=Path); schedule.add_argument('--interval', type=int, default=86400); schedule.add_argument('--webdav-url'); schedule.add_argument('--webdav-credentials', type=Path)
     args = parser.parse_args()
     try:
@@ -320,6 +377,8 @@ def main() -> int:
         elif args.cmd == 'restore': restore(args.archive, args.key, args.new_dir)
         elif args.cmd == 'upload-webdav':
             upload_webdav(args.archive, args.url, args.credentials, args.key)
+        elif args.cmd == 'download-webdav':
+            download_webdav(args.name, args.output, args.key, args.url, args.credentials)
         else:
             if bool(args.webdav_url) != bool(args.webdav_credentials): raise ValueError('provide both WebDAV URL and credentials file')
             if args.interval < 3600: raise ValueError('minimum interval is 3600 seconds')

@@ -97,4 +97,13 @@ For scheduled uploads add the following **on the same line** as the `schedule` c
 --webdav-url 'https://your-webdav.example/backup-directory' --webdav-credentials "$HOME/kova-keys/webdav.json"
 ```
 
-Each run uses a fresh random filename. The tool verifies the local encrypted snapshot, checks the destination with HEAD, sends PUT with `If-None-Match: *`, then GETs and compares SHA-256 byte-for-byte. Some servers ignore conditional PUT; HEAD cannot eliminate races, so use a dedicated directory and never let clients write the same name concurrently. On upload or verification failure the local backup remains; old files are never deleted and the tool does not automatically fetch remote backups. For recovery, download ciphertext using a secure WebDAV client, then run `verify` and `restore` with the separate key. This flow has been tested with local TLS and dummy data, **not with your WebDAV server**. Do not share credentials, their file or your key with us.
+Each run uses a fresh random filename. The tool verifies the local encrypted snapshot, checks the destination with HEAD, sends PUT with `If-None-Match: *`, then GETs and compares SHA-256 byte-for-byte. Some servers ignore conditional PUT; HEAD cannot eliminate races, so use a dedicated directory and never let clients write the same name concurrently. On upload or verification failure the local backup remains; old files are never deleted.
+
+For recovery, specify the exact remote backup filename (there is no remote listing or automatic selection) and a **new** local output filename:
+
+```sh
+.venv/bin/python tools/backup/kova_backup.py download-webdav first.kvbak "$HOME/kova-backups/recovered.kvbak" "$HOME/kova-keys/backup.key" 'https://your-webdav.example/backup-directory' "$HOME/kova-keys/webdav.json"
+.venv/bin/python tools/backup/kova_backup.py restore "$HOME/kova-backups/recovered.kvbak" "$HOME/kova-keys/backup.key" "$HOME/kova-temp/restore-test"
+```
+
+The download uses HTTPS Basic auth without redirects, bounds ciphertext size, checks AES-GCM authentication and SQLite integrity before saving, and refuses overwrite. It does not automatically discover, restore or delete backups. As with `verify`, SQLite checking writes plaintext scratch data under `TMPDIR`; large backups can also use hundreds of MiB of memory. A failed download never replaces an existing output. This flow has been tested with local TLS and dummy data, **not with your WebDAV server**. A successful integrity check does not prove the backup is recent, complete, usable for login or includes mounted files/external secrets. Test isolated recovery. Do not share credentials, their file or your key with us.
