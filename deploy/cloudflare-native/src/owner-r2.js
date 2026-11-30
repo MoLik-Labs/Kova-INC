@@ -1,7 +1,9 @@
-// Isolated, opt-in, owner-scoped R2 read experiment; not a complete Kova API.
-// Do not bind production buckets. Writes, shares and path-scoped grants are absent.
+// Isolated, opt-in owner-scoped R2 experiment; not a complete Kova API.
+// Do not bind production buckets. Writes are independently gated; shares and
+// path-scoped grants are absent.
 import {authenticateSession, sessionFromRequest} from './sessions.js';
 const encoder = new TextEncoder();
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 const headers = {'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
 const json = (status, value) => new Response(JSON.stringify(value), {status, headers:{...headers,'content-type':'application/json; charset=utf-8'}});
 const fail = (status, message) => json(status, {error:message});
@@ -21,7 +23,9 @@ export async function ownerR2Request(request, env) {
   if (env?.KOVA_EXPERIMENTAL_V2 !== 'enabled' || env?.KOVA_EXPERIMENTAL_R2_V2 !== 'enabled') return fail(404,'Not found');
   const url=new URL(request.url), listing=url.pathname==='/v2/r2/objects', object=url.pathname==='/v2/r2/object';
   if (!listing && !object) return fail(404,'Not found');
-  if (request.method !== 'GET' && !(object && request.method === 'HEAD')) return fail(405,'Method not allowed');
+  const upload=object && request.method === 'PUT';
+  if (request.method !== 'GET' && !(object && request.method === 'HEAD') && !upload) return fail(405,'Method not allowed');
+  if (upload && env.KOVA_EXPERIMENTAL_R2_WRITES !== 'enabled') return fail(403,'Writes are disabled');
   if (!env.DB || !env.R2) return fail(503,'Experimental backend is not configured');
   const token=sessionFromRequest(request, env);
   if (!token) return fail(401,'Unauthorized');
@@ -45,6 +49,38 @@ export async function ownerR2Request(request, env) {
     }
     const key=one(url,'key',null);
     if (!path(key)) return fail(400,'Invalid request');
+    if (upload) {
+      const lengthText=request.headers.get('content-length');
+      if (!lengthText || !/^(0|[1-9][0-9]{0,7})$/.test(lengthText)) return fail(411,'Valid Content-Length required');
+      const length=Number(lengthText);
+      if (length>MAX_UPLOAD_BYTES) return fail(413,'Upload too large');
+      if (!request.body && length!==0) return fail(400,'Invalid body length');
+      let total=0; const chunks=[];
+      if (request.body) {
+        const reader=request.body.getReader();
+        try {
+          while (true) {
+            const {value,done}=await reader.read(); if (done) break;
+            total+=value.byteLength;
+            if (total>length || total>MAX_UPLOAD_BYTES) { await reader.cancel().catch(()=>{}); return fail(413,'Upload exceeds declared length or limit'); }
+            chunks.push(value);
+          }
+        } finally { reader.releaseLock(); }
+      }
+      if (total!==length) return fail(400,'Invalid body length');
+      // A revoked session or disabled account during upload must not start a
+      // write. D1 and R2 are separate services: this does not cancel a write
+      // that has already begun after the check.
+      let stillActive;
+      try { stillActive=await authenticateSession(env.DB,token); } catch { return fail(503,'Experimental backend unavailable'); }
+      if (stillActive !== user) return fail(401,'Unauthorized');
+      const bytes=new Uint8Array(total); let offset=0;
+      for (const chunk of chunks) { bytes.set(chunk,offset); offset+=chunk.byteLength; }
+      const result=await env.R2.put(root+key,bytes,{onlyIf:new Headers({'If-None-Match':'*'})});
+      if (!result) return fail(409,'Object already exists');
+      if (result.size !== total) throw Error('Invalid storage result');
+      return json(201,{key,size:total});
+    }
     const found=request.method === 'HEAD' ? await env.R2.head(root+key) : await env.R2.get(root+key);
     if (!found) return fail(404,'Not found');
     if (!Number.isSafeInteger(found.size) || found.size<0 || (request.method === 'GET' && !found.body)) throw Error('Invalid metadata');
