@@ -232,11 +232,13 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test in Chromium
-        run: node tests/ascii_workspace_browser_test.mjs
+        run: node tests/ascii_workspace_browser_test.mjs && node tests/native_ascii_theme_browser_test.mjs
       - name: Upload desktop and mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ascii-workspace-screenshots
-          path: test-results/ascii-workspace/*.png
+          path: |
+            test-results/ascii-workspace/*.png
+            test-results/native-ascii-theme/*.png
           if-no-files-found: ignore

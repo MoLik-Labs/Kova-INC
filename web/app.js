@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  // An opt-in, session-only visual experiment; never alters APIs or data.
+  if (new URLSearchParams(location.search).get('design') === 'ascii') document.documentElement.dataset.design = 'ascii';
+
   const APP = 'Kova';
   const STORAGE_KEY = 'kova.session.v1';
   const I18N = {

@@ -305,10 +305,31 @@ async function testGuestControls() {
   window.happyDOM.abort();
 }
 
+async function testOptInAsciiTheme() {
+  const { window, calls } = createHarness({ path: '/?design=ascii' });
+  const { document } = window;
+  await eventually(() => document.querySelector('#explorerContent tbody tr'), 'ASCII theme explorer did not load');
+  assert.equal(document.documentElement.dataset.design, 'ascii');
+  assert.ok(calls.some(call => call.path === '/api/fs/list'), 'ASCII styling must retain the real explorer API');
+  document.getElementById('btnLang').click();
+  document.getElementById('btnTheme').click();
+  assert.equal(document.documentElement.dataset.design, 'ascii');
+  assert.equal(window.localStorage.getItem('kova.design'), null, 'visual experiment must not persist');
+  window.happyDOM.abort();
+  const defaultView = createHarness({ path: '/?design=unknown' });
+  assert.equal(defaultView.window.document.documentElement.hasAttribute('data-design'), false);
+  defaultView.window.happyDOM.abort();
+  const share = createHarness({ path: '/s/share-123?design=ascii', role: 1 });
+  await eventually(() => !share.window.document.getElementById('shareView').hidden, 'ASCII design must preserve share routes');
+  assert.equal(share.window.document.documentElement.dataset.design, 'ascii');
+  share.window.happyDOM.abort();
+}
+
 await testExplorerAndAdmin();
 await testDynamicExplorerDialogs();
 await testPublicShare();
 await testGuestControls();
+await testOptInAsciiTheme();
 // The source index must work as static HTML rather than shipping build markers.
 const rawIndex = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
 assert.match(rawIndex, /<link rel="stylesheet" href="\/styles\.css">/);

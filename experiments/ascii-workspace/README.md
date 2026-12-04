@@ -10,7 +10,7 @@ From the repository root:
 python3 -m http.server 8000 --bind 127.0.0.1 --directory experiments/ascii-workspace
 ```
 
-Visit <http://127.0.0.1:8000/>. No build step, CDN or external runtime is required. The separate `theme-ascii.css` contains the standalone sea-ink theme tokens; it is not yet a theme for the production Kova UI. EN/VI and dark/light controls are available. Search and category filters only operate on the example data.
+Visit <http://127.0.0.1:8000/>. No build step, CDN or external runtime is required. The separate `theme-ascii.css` contains the standalone sea-ink theme tokens; it is specific to the standalone study. A separately implemented, opt-in CSS-only sea-ink experiment for the native UI can be selected using `?design=ascii`; it is not the full standalone design and has not been validated for production. EN/VI and dark/light controls are available. Search and category filters only operate on the example data.
 
 Choose a local PNG, JPEG, WebP or GIF to explore ordered halftone, luminous and classic ASCII modes, contrast adjustment, inversion, output detail and transparent-background controls. Download generates plain text locally. The converter processes the first frame in the browser and never sends the image to a server. The limit is 10 MiB, 40 million pixels and 32,768 pixels per side. A bounded header preflight checks signatures and declared dimensions before decoding, and the decoded size is checked again. This is not a full image validator: malformed or animated files can still stress browser decoders, and headers may not reflect every embedded frame. Use only trusted files. Copy uses the Clipboard API and may require HTTPS or localhost and permission; if unavailable, select the output and copy manually. Glow is a screen effect, not included in copied plain text.
 
@@ -25,3 +25,5 @@ A real Chromium run at commit `d508495` passed the automated desktop/mobile, ima
 To regenerate the reference-derived character studies, run `python3 tools/build-reference-studies.py CLOUDS BRIDGE UNDERWATER FIGURE` with Pillow installed and paths to the four authorized reference images. The supplied originals are not included in the repository.
 
 WebGPU CI note: the headless Chromium software adapter initialized but its device was subsequently lost; the static fallback was verified. This does **not** validate sustained GPU rendering or physical-device performance. Mock tests cover scheduling, pausing, device loss and resource cleanup. Test actual devices before treating the optional effect as production-ready.
+
+The native theme does not use the studio, example data, WebGPU or reference-derived images. Its browser smoke test uses a local mock API, not real storage. Removing the query returns to the standard styling on reload.

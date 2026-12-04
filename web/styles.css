@@ -2011,3 +2011,38 @@ textarea.input {
   .account-actions > .btn { flex: 1 1 44%; }
   .admin-table-wrap .file-table { min-width: 520px; }
 }
+
+/* Optional ASCII sea-ink experiment. Enabled only by ?design=ascii. It changes
+   presentation, not application state, API routes, permissions, or data. */
+:root[data-design="ascii"] {
+  --bg: #f1f5f4; --surface: #fff; --surface-2: #e6efed; --surface-3: #d3e4e3;
+  --ink: #142e36; --ink-2: #294951; --muted: #4c626a;
+  --line: rgba(20, 46, 54, .14); --line-strong: rgba(20, 46, 54, .26);
+  --action: #00677a; --action-fill: #006174; --action-hover: #004e60; --action-ink: #fff;
+  --action-soft: rgba(0, 103, 122, .09); --focus-ring: #00677a;
+  --glass: rgba(241, 248, 247, .94); --glass-elevated: rgba(255, 255, 255, .96); --glass-rail: #e6efed;
+  --ambient-a: rgba(0, 103, 122, .06); --ambient-b: rgba(0, 103, 122, .035);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design="ascii"]:not([data-theme="light"]) {
+    --bg: #091720; --surface: #102631; --surface-2: #17313b; --surface-3: #21404a;
+    --ink: #eef7f7; --ink-2: #c2d9dc; --muted: #aec7cc;
+    --line: rgba(188, 222, 229, .18); --line-strong: rgba(188, 222, 229, .3);
+    --action: #94dfeb; --action-fill: #076477; --action-hover: #087689; --action-ink: #fff;
+    --action-soft: rgba(148, 223, 235, .12); --focus-ring: #94dfeb;
+    --glass: rgba(9, 23, 32, .94); --glass-elevated: rgba(16, 38, 49, .96); --glass-rail: #0c202a;
+    --ambient-a: rgba(57, 174, 198, .08); --ambient-b: rgba(38, 140, 169, .05);
+  }
+}
+:root[data-design="ascii"][data-theme="dark"] {
+  --bg: #091720; --surface: #102631; --surface-2: #17313b; --surface-3: #21404a;
+  --ink: #eef7f7; --ink-2: #c2d9dc; --muted: #aec7cc;
+  --line: rgba(188, 222, 229, .18); --line-strong: rgba(188, 222, 229, .3);
+  --action: #94dfeb; --action-fill: #076477; --action-hover: #087689; --action-ink: #fff;
+  --action-soft: rgba(148, 223, 235, .12); --focus-ring: #94dfeb;
+  --glass: rgba(9, 23, 32, .94); --glass-elevated: rgba(16, 38, 49, .96); --glass-rail: #0c202a;
+  --ambient-a: rgba(57, 174, 198, .08); --ambient-b: rgba(38, 140, 169, .05);
+}
+:root[data-design="ascii"] .topbar { border-bottom-style: dotted; }
+:root[data-design="ascii"] .sidebar { border-right-style: dotted; }
+:root[data-design="ascii"] .stage-title { font-family: var(--font-mono); letter-spacing: -.035em; }
