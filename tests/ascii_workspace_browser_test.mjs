@@ -24,6 +24,13 @@ try {
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{if(!request.url().startsWith(origin+'/')&&!request.url().startsWith('blob:'))outside.push(request.url());});
   await page.goto(origin+'/',{waitUntil:'networkidle'});
+  await page.addScriptTag({path:resolve('node_modules/axe-core/axe.min.js')});
+  async function accessibility(label) {
+    const result=await page.evaluate(()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+    const summary=result.violations.map(v=>({id:v.id,nodes:v.nodes.slice(0,8).map(n=>({target:n.target,summary:n.failureSummary}))}));
+    assert.deepEqual(summary,[],`${label} automated accessibility violations: ${JSON.stringify(summary)}`);
+  }
+  await accessibility('desktop dark');
   assert.equal(await page.locator('.file-row').count(),12);
   assert.equal(await page.locator('.reference-card').count(),4);
   for(let i=0;i<4;i++)assert.ok((await page.locator('#reference-'+i).textContent()).length>500);
@@ -50,6 +57,7 @@ try {
   assert.equal(await page.locator('#copy').isDisabled(),true);assert.match(await page.locator('#studioStatus').textContent(),/Không đọc/);
   await page.setViewportSize({width:375,height:812});
   await page.screenshot({path:'test-results/ascii-workspace/mobile.png',fullPage:true});
+  await accessibility('mobile light');
   const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(el=>{const r=el.getBoundingClientRect();return r.right>innerWidth+1 && getComputedStyle(el).position!=='absolute';}).slice(0,12).map(el=>`${el.tagName.toLowerCase()}.${el.className} right=${Math.round(el.getBoundingClientRect().right)}`)}));
   assert.ok(overflow.scroll<=overflow.width,`mobile overflow: ${JSON.stringify(overflow)}`);
   assert.deepEqual(errors,[],'browser errors');assert.deepEqual(outside,[],'unexpected external requests');
