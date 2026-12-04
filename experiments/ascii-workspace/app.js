@@ -26,10 +26,10 @@
     if(motion.matches){stopGpu('gpuReduced');return;}
     const version=++gpuVersion;gpuPending=true;gpuMessage='gpuLoading';$('gpuCanvas').hidden=false;updateGpuLabels();
     try{
-      const controller=await window.KovaWebGPU.create(window).start($('gpuCanvas'),()=>{if(version===gpuVersion)stopGpu('gpuUnavailable');});
+      const controller=await window.KovaWebGPU.create(window).start($('gpuCanvas'),error=>{console.warn('WebGPU effect stopped:',error?.message || 'device error');if(version===gpuVersion)stopGpu('gpuUnavailable');});
       if(version!==gpuVersion){controller.stop();return;}
       gpuPending=false;gpuController=controller;gpuMessage='gpuActive';updateGpuLabels();
-    }catch{if(version===gpuVersion)stopGpu('gpuUnavailable');}
+    }catch(error){console.warn('WebGPU effect unavailable:',error?.message || 'initialization error');if(version===gpuVersion)stopGpu('gpuUnavailable');}
   });
   motion.addEventListener?.('change',event=>{if(event.matches&&(gpuController||gpuPending))stopGpu('gpuReduced');});
   // Original mathematical studies: no reference images or external assets are loaded.
