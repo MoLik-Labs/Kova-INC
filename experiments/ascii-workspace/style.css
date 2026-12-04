@@ -17,3 +17,5 @@
 .hero-style{position:absolute;z-index:2;right:18px;bottom:47px;border:1px solid #7da6b5;background:#051622d9;color:#e4f8ff;font:10px ui-monospace,monospace;padding:8px 10px}.hero[data-art=ascii]{background-image:radial-gradient(ellipse at 72% 42%,#0c4662,#061726 65%,#050f19)}.hero[data-art=ascii] .ascii-art{display:block;left:48%;right:2%;color:#d4f7ff;font:clamp(4px,.57vw,8px)/1.05 ui-monospace,monospace;text-shadow:0 0 4px #74dfff,0 0 18px #168cb1;opacity:.85}.hero[data-art=ascii] .hero-copy{z-index:1}
 @media(max-width:570px){.hero[data-art=ascii] .ascii-art{left:24%;right:-38%;font-size:4px;opacity:.4}.hero-style{bottom:43px;right:10px}}
 .studio-adjustments select{width:100%;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px;font:inherit}
+/* Allow the mobile grid and its scrolling children to shrink to the viewport. */
+@media(max-width:850px){.shell{grid-template-columns:minmax(0,1fr)}.sidebar,.studio,.studio-preview{min-width:0}}

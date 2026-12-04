@@ -10,6 +10,12 @@ This is a shortlist for future evaluation, not a ranking or an endorsement. The 
 | [asciicn](https://github.com/opencoredev/asciicn) | `d5592fc980cad39578f13b16f6e015404160669b` | MIT | A candidate for richer shader/canvas imagery and media sampling. Check dependencies, accessibility, exports and GPU cost before integration. |
 | [ASCII-art-generator](https://github.com/AlesSystems/ASCII-art-generator) | `9c5c4afedd23f154729dabe79e34c1abf56a7e44` | MIT | Candidate for image and portrait/PFP conversion, including contrast and dithering. Compare on representative portraits and verify all assets locally before adoption. |
 
+
+| [ASCII Portrait Studio](https://github.com/Glairozz/ASCII_PortraitGenerator) | `41fff7ca03ae3d8115c2ee0d76fbca9ebd47a067` | No license established; no root license file found | Portrait/PFP comparison candidate; README describes local processing, gamma and TXT/PNG/SVG. Claims not independently verified; do not copy code without permission. |
+| [Animated ASCII Portrait](https://github.com/umarfarook049/ASCII-Image-generator) | `f00027477b809e4c4815f0b19cbbd45c5e085a1d` | No license established; no root license file found | Animated face study; README credits another project. Examine original rights, consent, motion accessibility and CPU cost before any reuse. |
+| [ascii-image-converter](https://github.com/TheZoraiz/ascii-image-converter) | `d05a757c5e02ab23e97b6f6fca4e1fbeb10ab559` | Apache-2.0 | Go CLI candidate for still images and Braille output across platforms; compare actual portrait results and dependency/license notices before integration. |
+| [jp2a](https://github.com/cslarsen/jp2a) | `61d205f6959d88e0cc8d8879fe7d66eb0932ecca` | GPL-2.0 reported by GitHub | Lightweight CLI image conversion comparison. Check exact license terms and dependencies for intended use; CLI is not an in-browser component. |
+
 ## Future experiments
 
 - Compare portrait legibility at small avatar sizes, dithering, aspect-ratio correction and transparent backgrounds using consented images; no tool is inherently best for every image.

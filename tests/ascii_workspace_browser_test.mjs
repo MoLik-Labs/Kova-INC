@@ -47,8 +47,9 @@ try {
   await page.locator('#imageInput').setInputFiles({name:'not-an-image.txt',mimeType:'text/plain',buffer:Buffer.from('not an image')});
   assert.equal(await page.locator('#copy').isDisabled(),true);assert.match(await page.locator('#studioStatus').textContent(),/Không đọc/);
   await page.setViewportSize({width:375,height:812});
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile overflow');
   await page.screenshot({path:'test-results/ascii-workspace/mobile.png',fullPage:true});
+  const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(el=>{const r=el.getBoundingClientRect();return r.right>innerWidth+1 && getComputedStyle(el).position!=='absolute';}).slice(0,12).map(el=>`${el.tagName.toLowerCase()}.${el.className} right=${Math.round(el.getBoundingClientRect().right)}`)}));
+  assert.ok(overflow.scroll<=overflow.width,`mobile overflow: ${JSON.stringify(overflow)}`);
   assert.deepEqual(errors,[],'browser errors');assert.deepEqual(outside,[],'unexpected external requests');
   console.log('Real Chromium: desktop/mobile, image decoding, ASCII modes, download, EN/VI and theme passed.');
   await context.close();
