@@ -10,13 +10,14 @@
     if (!['halftone', 'glow', 'classic'].includes(mode)) throw new Error('Unknown mode');
     const contrast = Math.max(0.5, Math.min(2, Number.isFinite(options.contrast) ? options.contrast : 1));
     const invert = options.invert === true;
+    const background = options.background === 'dark' || (options.background !== 'light' && mode === 'glow') ? 0 : 255;
     const lines = [];
     for (let y = 0; y < height; y++) {
       let line = '';
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4;
         const alpha = pixels[i + 3] / 255;
-        let lum = ((0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) * alpha + 255 * (1 - alpha)) / 255;
+        let lum = ((0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) * alpha + background * (1 - alpha)) / 255;
         lum = Math.max(0, Math.min(1, (lum - 0.5) * contrast + 0.5));
         if (invert) lum = 1 - lum;
         if (mode === 'halftone') {

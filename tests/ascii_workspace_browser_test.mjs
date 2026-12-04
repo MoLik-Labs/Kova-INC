@@ -37,6 +37,8 @@ try {
   await page.waitForFunction(()=>!document.querySelector('#copy').disabled);
   const first=await page.locator('#output').textContent();assert.ok(first.length>100);
   await page.locator('#artMode').selectOption('glow');assert.notEqual(await page.locator('#output').textContent(),first);
+  await page.locator('#background').selectOption('dark');await page.locator('#columns').fill('40');
+  assert.ok((await page.locator('#output').textContent()).split('\n').every(line=>line.length<=40));
   await page.locator('#invert').check();const inverted=await page.locator('#output').textContent();assert.ok(inverted.length>0);
   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
   assert.equal(download.suggestedFilename(),'kova-ascii.txt');
@@ -50,4 +52,8 @@ try {
   assert.deepEqual(errors,[],'browser errors');assert.deepEqual(outside,[],'unexpected external requests');
   console.log('Real Chromium: desktop/mobile, image decoding, ASCII modes, download, EN/VI and theme passed.');
   await context.close();
+} catch(error) {
+  const message=String(error.stack||error).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');
+  console.error('::error title=ASCII browser smoke::'+message);
+  process.exitCode=1;
 } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

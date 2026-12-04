@@ -12,7 +12,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory experiments/ascii-works
 
 Visit <http://127.0.0.1:8000/>. No build step, CDN or external runtime is required. EN/VI and dark/light controls are available. Search and category filters only operate on the example data.
 
-Choose a local PNG, JPEG, WebP or GIF to explore ordered halftone, luminous and classic ASCII modes, contrast adjustment and inversion. Download generates plain text locally. The converter processes the first frame in the browser and never sends the image to a server. The limit is 10 MiB and 40 million pixels; the pixel limit is checked **after decoding**, so a malicious or unusually large image may still consume memory. Use only trusted files. Copy uses the Clipboard API and may require HTTPS or localhost and permission; if unavailable, select the output and copy manually. Glow is a screen effect, not included in copied plain text.
+Choose a local PNG, JPEG, WebP or GIF to explore ordered halftone, luminous and classic ASCII modes, contrast adjustment, inversion, output detail and transparent-background controls. Download generates plain text locally. The converter processes the first frame in the browser and never sends the image to a server. The limit is 10 MiB and 40 million pixels; the pixel limit is checked **after decoding**, so a malicious or unusually large image may still consume memory. Use only trusted files. Copy uses the Clipboard API and may require HTTPS or localhost and permission; if unavailable, select the output and copy manually. Glow is a screen effect, not included in copied plain text.
 
 ## Validation and next steps
 
