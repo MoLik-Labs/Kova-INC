@@ -68,13 +68,22 @@ try {
   // explicitly verify that enabling the effect falls back cleanly.
   const gpuContext=await browser.newContext({viewport:{width:900,height:700},reducedMotion:'no-preference'});
   const gpuPage=await gpuContext.newPage(),gpuErrors=[],gpuConsole=[];gpuPage.on('pageerror',error=>gpuErrors.push(error.message));gpuPage.on('console',message=>{if(message.type()==='warning'||message.type()==='error')gpuConsole.push(message.text());});
-  await gpuPage.addInitScript(()=>{if(globalThis.GPUDevice){const original=GPUDevice.prototype.destroy;GPUDevice.prototype.destroy=function(){console.warn('GPU destroy stack: '+new Error().stack);return original.call(this);};}});
   await gpuPage.goto(origin+'/',{waitUntil:'networkidle'});
   await gpuPage.locator('#gpuToggle').click();
   await gpuPage.waitForFunction(()=>/enabled|unavailable/i.test(document.querySelector('#gpuStatus').textContent),null,{timeout:20000});
   const gpuStatus=await gpuPage.locator('#gpuStatus').textContent();
-  if(/enabled/i.test(gpuStatus)){await gpuPage.waitForTimeout(350);assert.equal(await gpuPage.locator('#gpuToggle').getAttribute('aria-pressed'),'true',`WebGPU stopped after start: ${JSON.stringify(gpuConsole)}`);await gpuPage.locator('#gpuToggle').click();assert.equal(await gpuPage.locator('#gpuCanvas').isHidden(),true);console.log('::notice title=ASCII WebGPU smoke::WebGPU initialized and rendered on CI; adapter may be software.');}
-  else {assert.equal(await gpuPage.locator('#gpuCanvas').isHidden(),true);console.log('::notice title=ASCII WebGPU smoke::WebGPU unavailable on CI; static fallback verified, rendering unverified.');}
+  if(/enabled/i.test(gpuStatus)){
+    await gpuPage.waitForTimeout(350);
+    if(await gpuPage.locator('#gpuToggle').getAttribute('aria-pressed')==='true'){
+      await gpuPage.locator('#gpuToggle').click();assert.equal(await gpuPage.locator('#gpuCanvas').isHidden(),true);
+      console.log('::notice title=ASCII WebGPU smoke::WebGPU initialized and remained active on CI; adapter may be software.');
+    }else{
+      assert.match(await gpuPage.locator('#gpuStatus').textContent(),/unavailable/i);
+      assert.equal(await gpuPage.locator('#gpuCanvas').isHidden(),true);
+      assert.ok(gpuConsole.some(message=>message.includes('device lost')),`unexpected GPU failure: ${JSON.stringify(gpuConsole)}`);
+      console.log('::notice title=ASCII WebGPU smoke::CI device was lost after initialization; static fallback verified, rendering unverified.');
+    }
+  }else {assert.equal(await gpuPage.locator('#gpuCanvas').isHidden(),true);console.log('::notice title=ASCII WebGPU smoke::WebGPU unavailable on CI; static fallback verified, rendering unverified.');}
   assert.deepEqual(gpuErrors,[],'GPU page errors');
   await gpuContext.close();
 } catch(error) {

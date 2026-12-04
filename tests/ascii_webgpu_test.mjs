@@ -22,6 +22,9 @@ let [key,fn]=frames.entries().next().value;frames.delete(key);fn(100);assert.equ
 doc.hidden=true;handlers.get('visibilitychange')();assert.equal(frames.size,0,'hidden tab pauses');doc.hidden=false;handlers.get('visibilitychange')();assert.equal(frames.size,1);
 observer.cb([{isIntersecting:false}]);assert.equal(frames.size,0,'offscreen pauses');observer.cb([{isIntersecting:true}]);assert.equal(frames.size,1);
 deviceError({error:new Error('lost')});assert.equal(failure,1);assert.equal(frames.size,0);assert.equal(destroyed,1);assert.equal(bufferDestroyed,1);assert.equal(unconfigured,1);assert.equal(observer.disconnected,true);controller.stop();assert.equal(destroyed,1);
+let lose;const lossDevice={...device,lost:new Promise(resolve=>{lose=resolve;})};
+const lossEnv={...env,navigator:{gpu:{...env.navigator.gpu,requestAdapter:async()=>({requestDevice:async()=>lossDevice})}}};
+let lossMessage='';await api.create(lossEnv).start(canvas,error=>{lossMessage=error.message;});lose({reason:'unknown',message:'test loss'});await new Promise(resolve=>setTimeout(resolve,0));assert.match(lossMessage,/device lost/);assert.equal(destroyed,2);
 const broken={...env,navigator:{gpu:{...env.navigator.gpu,requestAdapter:async()=>({requestDevice:async()=>({...device,createRenderPipelineAsync:async()=>{throw Error('pipeline');}})})}}};
-await assert.rejects(api.create(broken).start(canvas),/pipeline/);assert.equal(destroyed,2,'failed initialization destroys device');
+await assert.rejects(api.create(broken).start(canvas),/pipeline/);assert.equal(destroyed,3,'failed initialization destroys device');
 console.log('WebGPU lifecycle, opt-in capability fallback, throttling and cleanup passed with mocks');
