@@ -76,3 +76,21 @@ Build hoặc `/ping` thành công không chứng minh đăng nhập, storage, b�
 tương thích AList. Các API R2 đọc theo chủ sở hữu thử nghiệm được mô tả trong
 `deploy/cloudflare-native/README.md` của repo; chúng chưa nối với UI và chưa
 phù hợp production.
+
+
+## Thử nghiệm tải lên R2 theo chủ sở hữu
+
+Worker độc lập có thể cho phép tải lên R2 dạng chỉ tạo mới trong prefix của
+người đã đăng nhập. API này **mặc định tắt**, chưa có trong giao diện và chưa
+phải driver Kova đầy đủ. Ngoài các cờ v2/R2 thử nghiệm, cần bật
+`KOVA_EXPERIMENTAL_R2_WRITES=enabled` để dùng `PUT /v2/r2/object?key=...` với
+phiên hợp lệ và `Content-Length` tối đa 8 MiB. Nếu tệp đã tồn tại, API trả 409;
+server không chủ ý ghi đè. Request được giữ trong bộ nhớ và phiên được kiểm tra
+lại trước khi ghi có điều kiện lên R2. Request bị chia thành hơn 65.536 mảnh
+stream sẽ bị từ chối để giới hạn chi phí xử lý. Lỗi nhà cung cấp vẫn có thể xảy ra sau
+khi tệp được tạo; thu hồi phiên không hủy được thao tác đã bắt đầu. Một kết quả
+404 sau lần ghi chưa rõ kết quả không chứng minh lần đó sẽ không ghi thành công
+sau đó. Thử lại cùng thao tác chỉ-tạo-mới có thể trả 409 nếu một lần đã ghi,
+nhưng không tự chứng minh dữ liệu của lần nào được lưu. Giả lập cục bộ không chứng minh hành vi R2 thật; không
+dùng với dữ liệu nhạy cảm hay production. Xem README repo để biết điều kiện
+và phạm vi truy cập của API bearer cũ.

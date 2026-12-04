@@ -28,6 +28,9 @@ jobs:
       - name: Install isolated Web UI smoke-test dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      - name: Test ASCII workspace concept
+        run: node tests/ascii_workspace_test.mjs
+
       - name: Test Web UI interactions, public share & Admin Console
         run: npm run test:webui
 
@@ -152,6 +155,7 @@ jobs:
           node ../../tests/cloudflare_r2_webdav_test.mjs
           node ../../tests/cloudflare_r2_webdav_workerd_test.mjs
           node ../../tests/cloudflare_owner_r2_test.mjs
+          node ../../tests/cloudflare_owner_r2_upload_test.mjs
           node ../../tests/cloudflare_owner_r2_workerd_test.mjs
           node ../../tests/cloudflare_connected_drive_workerd_test.mjs
           node ../../tests/cloudflare_google_oauth_workerd_test.mjs

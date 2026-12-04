@@ -1,0 +1,69 @@
+'use strict';
+(() => {
+  const text={en:{skip:'Skip to content',workspace:'WORKSPACE',allFiles:'All files',starred:'Starred',images:'Images',documents:'Documents',collections:'COLLECTIONS',archive:'The archive',inspiration:'Inspiration',demoOnly:'DEMO DATA ONLY',noConnection:'No storage connected',workspaceTitle:'Workspace',demo:'LOCAL DEMO',personal:'PERSONAL SPACE',heading:'A little more\nroom to think.',intro:'Your files, all in one quiet place. Find what matters and leave the noise behind.',notice:'Design preview · Example files only. This is not connected to your storage.',heroTag:'A CALMER KIND OF CLOUD',heroTitle:'Everything in its\nright place.',heroText:'A little space for the things you make, keep, and come back to.',explore:'Explore your files',library:'YOUR LIBRARY',searchLabel:'Search example files',search:'Search files...',name:'NAME',type:'TYPE',modified:'MODIFIED',size:'SIZE',demoFooter:'EXAMPLE LIBRARY · NOTHING IS UPLOADED',galleryTag:'STUDIES IN CHARACTER',galleryTitle:'A little texture, a little light.',galleryText:'Original studies in halftone and light, drawn with characters. Static by design.',studioTag:'A LITTLE SOMETHING EXTRA',studioTitle:'Your image, in characters.',studioText:'Turn an image into ASCII right here in your browser. Your file stays on this device.',choose:'Choose an image',imageLimit:'PNG, JPEG, WebP or GIF · up to 10 MB · first frame only',modeLabel:'Style',modeHalftone:'Halftone / light',modeGlow:'Luminous / deep blue',modeClassic:'Classic ASCII',copy:'Copy ASCII',output:'OUTPUT / ASCII',footer:'A quieter place for everything.',empty:'No example files found. Try another search.',items:'example files',copied:'Copied to clipboard.',copyError:'Could not copy. Select the text and copy it manually.',imageError:'Could not read this image. Choose a supported image up to 10 MB and 40 million pixels.',rendered:'Image converted locally.',sortUp:'Name ↑',sortDown:'Name ↓',star:'Star',unstar:'Remove star',switchLang:'Switch to Vietnamese',light:'Switch to light theme',dark:'Switch to dark theme'},vi:{skip:'Đến nội dung',workspace:'KHÔNG GIAN',allFiles:'Tất cả tệp',starred:'Đã đánh dấu',images:'Hình ảnh',documents:'Tài liệu',collections:'BỘ SƯU TẬP',archive:'Kho lưu trữ',inspiration:'Cảm hứng',demoOnly:'CHỈ DỮ LIỆU MẪU',noConnection:'Chưa kết nối lưu trữ',workspaceTitle:'Không gian',demo:'BẢN XEM THỬ',personal:'KHÔNG GIAN CÁ NHÂN',heading:'Thêm một khoảng\nđể suy nghĩ.',intro:'Mọi tệp ở một nơi yên tĩnh. Tìm điều quan trọng, bỏ lại sự ồn ào.',notice:'Bản thiết kế thử · Chỉ có tệp mẫu. Chưa kết nối với dữ liệu của bạn.',heroTag:'MỘT KHÔNG GIAN YÊN TĨNH',heroTitle:'Mọi thứ đều có\nvị trí của riêng mình.',heroText:'Một không gian nhỏ cho những gì bạn tạo, lưu giữ và muốn quay lại.',explore:'Khám phá tệp',library:'THƯ VIỆN CỦA BẠN',searchLabel:'Tìm trong tệp mẫu',search:'Tìm tệp...',name:'TÊN',type:'LOẠI',modified:'CHỈNH SỬA',size:'KÍCH THƯỚC',demoFooter:'THƯ VIỆN MẪU · KHÔNG TẢI LÊN DỮ LIỆU',galleryTag:'NGHIÊN CỨU BẰNG KÝ TỰ',galleryTitle:'Một chút chất liệu, một chút ánh sáng.',galleryText:'Những tác phẩm chấm bán sắc và ánh sáng tạo từ ký tự. Tĩnh, có chủ đích.',studioTag:'MỘT CHÚT SÁNG TẠO',studioTitle:'Bức ảnh của bạn, bằng ký tự.',studioText:'Chuyển ảnh thành ASCII ngay trong trình duyệt. Tệp của bạn ở lại trên thiết bị.',choose:'Chọn hình ảnh',imageLimit:'PNG, JPEG, WebP hoặc GIF · tối đa 10 MB · chỉ khung hình đầu',modeLabel:'Phong cách',modeHalftone:'Chấm bán sắc / nền sáng',modeGlow:'Phát sáng / xanh sâu',modeClassic:'ASCII cổ điển',copy:'Sao chép ASCII',output:'KẾT QUẢ / ASCII',footer:'Một nơi yên tĩnh cho mọi thứ.',empty:'Không tìm thấy tệp mẫu. Hãy thử tìm từ khác.',items:'tệp mẫu',copied:'Đã sao chép.',copyError:'Không thể sao chép. Hãy chọn và sao chép văn bản thủ công.',imageError:'Không đọc được ảnh. Chọn ảnh được hỗ trợ tối đa 10 MB và 40 triệu điểm ảnh.',rendered:'Đã chuyển ảnh trên thiết bị.',sortUp:'Tên ↑',sortDown:'Tên ↓',star:'Đánh dấu',unstar:'Bỏ đánh dấu',switchLang:'Switch to English',light:'Chuyển sang giao diện sáng',dark:'Chuyển sang giao diện tối'}};
+  const files=[['Brand assets','folder','2026-04-12','—','archive',false],['Field notes','folder','2026-04-10','—','archive',true],['Quiet mornings.jpg','image','2026-04-08','3.2 MB','inspiration',true],['Ideas & sketches.pdf','document','2026-04-04','1.8 MB','inspiration',false],['A place for things.txt','document','2026-03-28','12 KB','archive',false],['Studio references','folder','2026-03-25','—','inspiration',false],['Landscape 01.webp','image','2026-03-22','2.4 MB','inspiration',false],['Reading list.pdf','document','2026-03-18','624 KB','archive',false],['Little things.png','image','2026-03-11','1.1 MB','inspiration',false],['Project notes.md','document','2026-03-02','8 KB','archive',false],['Collected type.jpg','image','2026-02-26','4.0 MB','inspiration',false],['Archive index.txt','document','2026-02-17','4 KB','archive',false]].map(([name,type,date,size,collection,star])=>({name,type,date,size,collection,star}));
+  const $=id=>document.getElementById(id); let lang='en',view='all',ascending=true,imageVersion=0,sample=null;
+  const t=k=>text[lang][k]||k;
+  function multiline(id,value){const target=$(id), [a,b]=value.split('\n');target.replaceChildren(document.createTextNode(a),document.createElement('br'));const em=document.createElement('em');em.textContent=b;target.append(em);}
+  function render(){const query=$('search').value.trim().toLocaleLowerCase();const filtered=files.filter(f=>(view==='all'||view==='starred'&&f.star||view==='images'&&f.type==='image'||view==='documents'&&f.type==='document'||view===f.collection)&&f.name.toLocaleLowerCase().includes(query)).sort((a,b)=>ascending?a.name.localeCompare(b.name):b.name.localeCompare(a.name));const list=$('fileList');list.replaceChildren();if(!filtered.length){const p=document.createElement('p');p.className='empty';p.textContent=t('empty');list.append(p);}for(const f of filtered){const row=document.createElement('div');row.className='file-row';const name=document.createElement('div');name.className='file-name';const icon=document.createElement('span');icon.className='file-icon';icon.setAttribute('aria-hidden','true');icon.textContent=f.type==='folder'?'⌑':f.type==='image'?'▧':'▤';const label=document.createElement('span');label.textContent=f.name;name.append(icon,label);const type=document.createElement('span');type.className='type';const badge=document.createElement('span');badge.className='file-type';badge.textContent=f.type.toUpperCase();type.append(badge);const date=document.createElement('span');date.className='modified';date.textContent=f.date;const size=document.createElement('span');size.textContent=f.size;const star=document.createElement('button');star.className='star';star.type='button';star.textContent=f.star?'✳':'☆';star.setAttribute('aria-pressed',String(f.star));star.setAttribute('aria-label',`${t(f.star?'unstar':'star')}: ${f.name}`);star.onclick=()=>{f.star=!f.star;render();};row.append(name,type,date,size,star);list.append(row);} $('fileCount').textContent=`${filtered.length} ${t('items')}`;$('sort').textContent=t(ascending?'sortUp':'sortDown');const key={all:'allFiles',starred:'starred',images:'images',documents:'documents',archive:'archive',inspiration:'inspiration'}[view];$('viewTitle').textContent=t(key);$('pathView').textContent=t(key).toLocaleUpperCase();document.querySelectorAll('[data-view]').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});}
+  function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(n=>{const key=n.dataset.i18n;if(key==='heading'||key==='heroTitle')multiline(n.id|| (key==='heading'?'heading-placeholder':'hero-title'),t(key));else n.textContent=t(key);});$('search').placeholder=t('search');$('language').textContent=lang==='en'?'VI':'EN';$('language').setAttribute('aria-label',t('switchLang'));$('theme').setAttribute('aria-label',t(document.documentElement.dataset.theme==='dark'?'light':'dark'));render();}
+  // Make headings addressable without inserting untrusted HTML.
+  document.querySelector('h1').id='heading-placeholder';
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;render();}));$('search').addEventListener('input',render);$('sort').addEventListener('click',()=>{ascending=!ascending;render();});$('language').addEventListener('click',()=>{lang=lang==='en'?'vi':'en';translate();});$('theme').addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';translate();});
+  document.addEventListener('keydown',e=>{if(e.key==='/' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();$('search').focus();}});
+  const art=[];const shades=' .,:;irsXA253hMHGS#9B&@';for(let y=0;y<27;y++){let row='';for(let x=0;x<67;x++){const dx=(x-33)/29,dy=(y-13)/12,d=dx*dx+dy*dy;if(d>1){row+=' ';continue;}const z=Math.sqrt(1-d);const wave=Math.sin(dx*11+dy*5+z*7)*.12;const light=Math.max(0,Math.min(.99,.3+z*.48-dx*.23+wave));row+=shades[Math.floor(light*shades.length)];}art.push(row);}$('ascii-art').textContent=art.join('\n');
+  // Original mathematical studies: no reference images or external assets are loaded.
+  const landscape=[],current=[];
+  for(let y=0;y<24;y++){
+    let a='',b='';
+    for(let x=0;x<70;x++){
+      // Layered cloud banks and a distant ridge, represented as halftone ink.
+      const cloud=(cx,cy,rx,ry)=>Math.exp(-(((x-cx)/rx)**2)-(((y-cy)/ry)**2));
+      const clouds=cloud(10,5,11,3.8)+cloud(23,4,8,3)+cloud(53,7,12,4)+cloud(63,5,7,3);
+      const ridge=13+2*Math.sin(x/9)+1.1*Math.sin(x/3.8);
+      const shade=Math.min(.96,Math.max(.025,.03+clouds*.27+(y>ridge?.38+(y-ridge)*.035:0)));
+      const matrix=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+      const threshold=(matrix[y%4][x%4]+.5)/16;
+      a+=shade>threshold?'•':' ';
+      const dx=(x-35)/19,dy=(y-12)/10, r=Math.hypot(dx,dy);
+      const ribbon=Math.abs(dy-0.48*Math.sin(dx*4)-0.12*Math.cos(dx*9));
+      const strength=Math.max(0,1-r/1.8)*Math.max(0,1-ribbon*2.3);
+      const noise=((x*37+y*23+x*y*3)%29)/29;
+      b+=strength>noise*.9?' .:+xX#@'[Math.min(7,Math.floor(strength*8))]:' ';
+    }
+    landscape.push(a);current.push(b);
+  }
+  $('study-landscape').textContent=landscape.join('\n');$('study-current').textContent=current.join('\n');
+  function renderImage(){
+    const mode=$('artMode').value;
+    document.querySelector('.studio-preview').dataset.mode=mode;
+    if(!sample)return;
+    $('output').textContent=KovaAscii.render(sample.pixels,sample.width,sample.height,mode);
+    $('copy').disabled=false;
+    $('studioStatus').textContent=t('rendered');
+  }
+  $('artMode').addEventListener('change',renderImage);
+  $('imageInput').addEventListener('change',async event=>{
+    const version=++imageVersion,file=event.target.files?.[0];
+    sample=null;$('copy').disabled=true;$('output').textContent='';$('studioStatus').textContent='';
+    if(!file)return;
+    if(file.size>10*1024*1024||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){$('studioStatus').textContent=t('imageError');return;}
+    let bitmap;
+    try{
+      bitmap=await createImageBitmap(file);
+      if(version!==imageVersion)return;
+      if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>40000000)throw Error('image too large');
+      // Character cells are approximately twice as tall as they are wide.
+      const scale=Math.min(100/bitmap.width,120/(bitmap.height*0.5));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale*0.5));
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      sample={width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
+      renderImage();
+    }catch{if(version===imageVersion)$('studioStatus').textContent=t('imageError');}
+    finally{bitmap?.close();}
+  });
+  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('output').textContent);$('studioStatus').textContent=t('copied');}catch{$('studioStatus').textContent=t('copyError');}});translate();
+})();

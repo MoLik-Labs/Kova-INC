@@ -1,0 +1,19 @@
+# Kova ASCII workspace — design experiment
+
+A self-hosted, static design study inspired by the user's halftone landscape and blue luminous character references. This is **not** Kova's actual file manager: the library contains fictional examples, stars reset on reload, and no account or storage is connected. The hero image is an original AI-generated raster illustration, not text characters. The gallery studies and converter render characters in the browser. See [research and attribution](RESEARCH.md) for the tools consulted and license caveats.
+
+## Run locally
+
+From the repository root:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory experiments/ascii-workspace
+```
+
+Visit <http://127.0.0.1:8000/>. No build step, CDN or external runtime is required. EN/VI and dark/light controls are available. Search and category filters only operate on the example data.
+
+Choose a local PNG, JPEG, WebP or GIF to explore ordered halftone, luminous and classic ASCII modes. The converter processes the first frame in the browser and never sends the image to a server. The limit is 10 MiB and 40 million pixels; the pixel limit is checked **after decoding**, so a malicious or unusually large image may still consume memory. Use only trusted files. Copy uses the Clipboard API and may require HTTPS or localhost and permission; if unavailable, select the output and copy manually. Glow is a screen effect, not included in copied plain text.
+
+## Validation and next steps
+
+`node tests/ascii_workspace_test.mjs` exercises the example UI and conversion algorithm using Happy DOM; it does not replace visual, real-browser, mobile, assistive-technology or image-decoder testing. The static hero honors reduced motion; there is no animation. Before integrating into any real Kova frontend, evaluate accessibility, responsive layouts, frontend/backend integration, security, image decoder behavior and performance on low-end devices. No production readiness or provider support is implied.
