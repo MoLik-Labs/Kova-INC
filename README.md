@@ -12,9 +12,9 @@
 
 [View the illustrative workspace layout](experiments/ascii-workspace/assets/preview.svg)
 
-The artwork above is an **AI-generated hero asset, not a screenshot** of the experimental, standalone design. The linked layout illustration is also not a screenshot. The [interactive concept](experiments/ascii-workspace/) uses fictional files and is not connected to Kova or any storage. It includes EN/VI, light/dark themes, a static ASCII illustration, and a browser-local image-to-ASCII studio with halftone, luminous, and classic character modes. Start it locally with `python3 -m http.server 8000 --directory experiments/ascii-workspace` and visit `http://localhost:8000/`. The image decoder and clipboard require a modern browser; image decoding can still consume substantial memory. Do not use this prototype as a production file manager.
+The artwork above is an **AI-generated hero asset, not a screenshot** of the experimental, standalone design. The linked layout illustration is also not a screenshot. The [interactive concept](experiments/ascii-workspace/) uses fictional files and is not connected to Kova or any storage. It includes EN/VI, light/dark themes, a static image-derived ASCII hero and a browser-local image-to-ASCII studio with halftone, luminous, and classic character modes. Start it locally with `python3 -m http.server 8000 --directory experiments/ascii-workspace` and visit `http://localhost:8000/`. The image decoder and clipboard require a modern browser; image decoding can still consume substantial memory. Do not use this prototype as a production file manager.
 
-See the [ASCII research and tool shortlist](experiments/ascii-workspace/RESEARCH.md) for pinned sources, licensing caveats and future ideas.
+See the [ASCII research and tool shortlist](experiments/ascii-workspace/RESEARCH.md) for pinned sources and licensing caveats, and the [roadmap](experiments/ascii-workspace/ROADMAP.md) for quality gates and integration plans.
 
 ## What’s included
 

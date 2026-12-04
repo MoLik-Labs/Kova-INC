@@ -1,0 +1,33 @@
+# ASCII workspace roadmap / Lộ trình không gian ASCII
+
+This plan is a sequence of verifiable milestones, not a claim of completion or a delivery-date guarantee. The standalone experiment is deliberately separate from the existing Kova UI and never accesses real storage. No phase deploys to Render or Cloudflare without a separately reviewed configuration.
+
+## 0 · Visual foundation / Nền tảng thị giác — in progress
+
+- Reference direction: monochrome halftone landscapes, restrained grain, deep-water blues and luminous character forms. Avoid copying the user-provided images; make original assets and actual text-based art, not only raster images.
+- Maintain a cohesive type, spacing, color and focus system in dark and light themes; preserve EN/VI and mobile layout. All art is static by default; reduced-motion remains safe.
+- Current deliverables: a locally hosted experiment, derived static ASCII hero, two procedural studies, image conversion studio and fictional library. Hero illustration is AI-generated and explicitly attributed. No external fonts, trackers or CDN.
+- Gate: capture actual desktop and mobile screenshots, audit keyboard focus, color contrast and assistive technology, and review with the user before promoting the design. Current README image is artwork, **not a real screenshot**.
+
+## 1 · ASCII studio / Xưởng ASCII
+
+- Current: first-frame PNG/JPEG/WebP/GIF processing, bounded output dimensions, halftone, luminous and classic modes, contrast/inversion, local TXT export and copy. Source images remain in browser memory; no application upload.
+- Next: measurable portrait and landscape quality comparisons; configurable width and character aspect ratio; explicit transparency/background control; download PNG/SVG only after safe escaping and export tests; accessible error and progress feedback.
+- Gate: real-browser tests of valid/invalid/large files, image decoding, copy/download, racing selections, transparency and responsive behavior. The current decoded-pixel limit is checked after the browser decodes; it does not prevent all memory exhaustion.
+
+## 2 · Product design system / Hệ thiết kế sản phẩm
+
+- Develop ASCII loading/empty/error states, thumbnails, status illustrations, and a restrained set of components. Do not rely on decorative symbols to communicate status. Avoid animation unless reduced-motion, CPU and accessibility are addressed.
+- Audit all English/Vietnamese labels, focus order, contrast and screen-reader announcements; use semantic tables where real tabular file information is integrated.
+- Gate: real-device mobile/desktop and keyboard/screen-reader review, representative contrast checks and baseline performance measurements. Keep local assets and graceful fallbacks.
+
+## 3 · Real Kova integration / Tích hợp Kova thực
+
+- Inventory existing Kova routes, uploads, drivers, security controls and accessibility before any replacement. Map each screen to actual APIs and authorization rules; remove fictional data from real views. Preserve core functions rather than swapping in the demo.
+- Integrate incrementally behind an opt-in feature flag with regression tests, path-scoped permissions, and clear rollback. Never use a demo as a security boundary. Validate large directories, slow networks and multi-user isolation.
+- Gate: feature parity matrix, integration and security tests, validated deployment and rollback, user review. Render and Cloudflare are independent targets and require separate evidence; a static site is not a backend.
+
+## 4 · Maintenance / Bảo trì
+
+- Keep the [research inventory](RESEARCH.md) pinned, review licenses before reuse and document copied code if any. Compare tools by task, privacy, dependencies and reproducibility rather than asserting a universal best.
+- Run browser, accessibility, security and performance checks in CI; track regressions and tool versions. Review updates and maintain translated docs. Define ownership and a supported-browser matrix before claiming production readiness.
