@@ -18,7 +18,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin=`http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--enable-unsafe-webgpu','--use-angle=swiftshader']});
   const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce',acceptDownloads:true});
   const page=await context.newPage(),errors=[],outside=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -31,6 +31,7 @@ try {
     assert.deepEqual(summary,[],`${label} automated accessibility violations: ${JSON.stringify(summary)}`);
   }
   await accessibility('desktop dark');
+  await page.getByRole('button',{name:'Enable WebGPU effect'}).click();assert.match(await page.locator('#gpuStatus').textContent(),/reduced motion/);assert.equal(await page.locator('#gpuCanvas').isHidden(),true);
   assert.equal(await page.locator('.file-row').count(),12);
   assert.equal(await page.locator('.reference-card').count(),4);
   for(let i=0;i<4;i++)assert.ok((await page.locator('#reference-'+i).textContent()).length>500);
@@ -63,6 +64,18 @@ try {
   assert.deepEqual(errors,[],'browser errors');assert.deepEqual(outside,[],'unexpected external requests');
   console.log('Real Chromium: desktop/mobile, image decoding, ASCII modes, download, EN/VI and theme passed.');
   await context.close();
+  // Exercise the real capability path if the runner has a usable GPU; otherwise
+  // explicitly verify that enabling the effect falls back cleanly.
+  const gpuContext=await browser.newContext({viewport:{width:900,height:700},reducedMotion:'no-preference'});
+  const gpuPage=await gpuContext.newPage(),gpuErrors=[];gpuPage.on('pageerror',error=>gpuErrors.push(error.message));
+  await gpuPage.goto(origin+'/',{waitUntil:'networkidle'});
+  await gpuPage.locator('#gpuToggle').click();
+  await gpuPage.waitForFunction(()=>/enabled|unavailable/i.test(document.querySelector('#gpuStatus').textContent),null,{timeout:20000});
+  const gpuStatus=await gpuPage.locator('#gpuStatus').textContent();
+  if(/enabled/i.test(gpuStatus)){await gpuPage.waitForTimeout(350);assert.equal(await gpuPage.locator('#gpuToggle').getAttribute('aria-pressed'),'true');await gpuPage.locator('#gpuToggle').click();assert.equal(await gpuPage.locator('#gpuCanvas').isHidden(),true);console.log('::notice title=ASCII WebGPU smoke::WebGPU initialized and rendered on CI; adapter may be software.');}
+  else {assert.equal(await gpuPage.locator('#gpuCanvas').isHidden(),true);console.log('::notice title=ASCII WebGPU smoke::WebGPU unavailable on CI; static fallback verified, rendering unverified.');}
+  assert.deepEqual(gpuErrors,[],'GPU page errors');
+  await gpuContext.close();
 } catch(error) {
   const message=String(error.stack||error).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');
   console.error('::error title=ASCII browser smoke::'+message);

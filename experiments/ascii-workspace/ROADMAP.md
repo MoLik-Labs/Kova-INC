@@ -5,7 +5,7 @@ This plan is a sequence of verifiable milestones, not a claim of completion or a
 ## 0 · Visual foundation / Nền tảng thị giác — in progress
 
 - Reference direction: monochrome halftone landscapes, restrained grain, deep-water blues and luminous character forms. The user requested direct visual reproduction; four text studies derive from the supplied images. Their rights are unverified, so verify permission before production or downstream redistribution. Also maintain original assets and actual text-based art, not only raster images.
-- Maintain a cohesive type, spacing, color and focus system in dark and light themes; preserve EN/VI and mobile layout. All art is static by default; reduced-motion remains safe.
+- Maintain a cohesive type, spacing, color and focus system in dark and light themes; preserve EN/VI and mobile layout. All art is static by default; an opt-in WebGPU overlay honors reduced motion, pauses offscreen and has a static fallback. Real-device compatibility and performance remain unverified.
 - Current deliverables: a locally hosted experiment, derived static ASCII hero, two procedural studies, four reference-derived text studies, image conversion studio and fictional library. Hero illustration is AI-generated and explicitly attributed. No external fonts, trackers or CDN.
 - Gate: review CI-generated desktop and mobile screenshots on real devices, audit keyboard focus, color contrast and assistive technology, and review with the user before promoting the design. Current README image is artwork, **not a real screenshot**.
 
@@ -17,7 +17,7 @@ This plan is a sequence of verifiable milestones, not a claim of completion or a
 
 ## 2 · Product design system / Hệ thiết kế sản phẩm
 
-- Develop ASCII loading/empty/error states, thumbnails, status illustrations, and a restrained set of components. Do not rely on decorative symbols to communicate status. Avoid animation unless reduced-motion, CPU and accessibility are addressed.
+- Develop ASCII loading/empty/error states, thumbnails, status illustrations, and a restrained set of components. Do not rely on decorative symbols to communicate status. Benchmark the optional animation on real devices before any production use; retain reduced-motion and static fallback.
 - Audit all English/Vietnamese labels, focus order, contrast and screen-reader announcements; use semantic tables where real tabular file information is integrated.
 - Gate: real-device mobile/desktop and keyboard/screen-reader review, representative contrast checks and baseline performance measurements. Keep local assets and graceful fallbacks.
 

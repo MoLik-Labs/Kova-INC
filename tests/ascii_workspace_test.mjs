@@ -6,7 +6,8 @@ const script=await readFile('experiments/ascii-workspace/app.js','utf8');
 const engine=await readFile('experiments/ascii-workspace/ascii-engine.js','utf8');
 const hero=await readFile('experiments/ascii-workspace/hero-art.js','utf8');
 const reference=await readFile('experiments/ascii-workspace/reference-studies.js','utf8');
-const w=new Window({url:'http://localhost:4173/'});w.document.write(html);w.eval(engine);w.eval(hero);w.eval(reference);w.eval(script);
+const gpu=await readFile('experiments/ascii-workspace/webgpu-effect.js','utf8');
+const w=new Window({url:'http://localhost:4173/'});const motion={matches:false,addEventListener(_name,listener){this.listener=listener;}};w.matchMedia=()=>motion;w.document.write(html);w.eval(engine);w.eval(hero);w.eval(reference);w.eval(gpu);w.eval(script);
 const d=w.document;const list=d.getElementById('fileList');
 assert.equal(list.querySelectorAll('.file-row').length,12);
 assert.ok(d.getElementById('ascii-art').textContent.includes('#'));
@@ -51,6 +52,13 @@ d.getElementById('contrast').value='150';d.getElementById('contrast').dispatchEv
 d.getElementById('clear').click();assert.equal(d.getElementById('output').textContent,'');assert.equal(d.getElementById('download').disabled,true);
 Object.defineProperty(input,'files',{configurable:true,value:[new w.File(['bad'],'bad.txt',{type:'text/plain'})]});
 input.dispatchEvent(new w.Event('change'));assert.equal(d.getElementById('copy').disabled,true);assert.match(d.getElementById('studioStatus').textContent,/Không đọc/);
+// Optional GPU state supports cancellation, motion preference and failure.
+let stopCount=0,completeGpu;
+w.KovaWebGPU.create=()=>({start:()=>new Promise(resolve=>{completeGpu=resolve;})});
+d.getElementById('gpuToggle').click();assert.equal(d.getElementById('gpuCanvas').hidden,false);d.getElementById('gpuToggle').click();
+completeGpu({stop(){stopCount++;}});await new Promise(resolve=>setTimeout(resolve,0));assert.equal(stopCount,1);assert.equal(d.getElementById('gpuCanvas').hidden,true);
+motion.matches=true;d.getElementById('gpuToggle').click();assert.match(d.getElementById('gpuStatus').textContent,/giảm chuyển động/);motion.matches=false;
+w.KovaWebGPU.create=()=>({start:async()=>({stop(){stopCount++;}})});d.getElementById('gpuToggle').click();await new Promise(resolve=>setTimeout(resolve,0));assert.equal(d.getElementById('gpuToggle').getAttribute('aria-pressed'),'true');motion.listener({matches:true});assert.equal(stopCount,2);assert.equal(d.getElementById('gpuCanvas').hidden,true);
 // An older decode resolving after a newer invalid choice must not restore stale output.
 let finishDecode, staleClosed=false;
 w.createImageBitmap=()=>new Promise(resolve=>{finishDecode=resolve;});
