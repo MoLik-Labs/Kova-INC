@@ -7,7 +7,8 @@ const engine=await readFile('experiments/ascii-workspace/ascii-engine.js','utf8'
 const hero=await readFile('experiments/ascii-workspace/hero-art.js','utf8');
 const reference=await readFile('experiments/ascii-workspace/reference-studies.js','utf8');
 const gpu=await readFile('experiments/ascii-workspace/webgpu-effect.js','utf8');
-const w=new Window({url:'http://localhost:4173/'});const motion={matches:false,addEventListener(_name,listener){this.listener=listener;}};w.matchMedia=()=>motion;w.document.write(html);w.eval(engine);w.eval(hero);w.eval(reference);w.eval(gpu);w.eval(script);
+const guard=await readFile('experiments/ascii-workspace/image-guard.js','utf8');
+const w=new Window({url:'http://localhost:4173/'});const motion={matches:false,addEventListener(_name,listener){this.listener=listener;}};w.matchMedia=()=>motion;w.document.write(html);w.eval(engine);w.eval(guard);w.eval(hero);w.eval(reference);w.eval(gpu);w.eval(script);
 const d=w.document;const list=d.getElementById('fileList');
 assert.equal(list.querySelectorAll('.file-row').length,12);
 assert.ok(d.getElementById('ascii-art').textContent.includes('#'));
@@ -42,7 +43,8 @@ assert.equal(d.getElementById('download').disabled,true);
 let closed=false;w.createImageBitmap=async()=>({width:2,height:2,close(){closed=true;}});
 w.HTMLCanvasElement.prototype.getContext=function(){return {drawImage(){},getImageData:()=>({data:new Uint8ClampedArray(Array.from({length:this.width*this.height},()=>[0,0,0,255]).flat())})};};
 const input=d.getElementById('imageInput');
-Object.defineProperty(input,'files',{configurable:true,value:[new w.File(['image'],'sample.png',{type:'image/png'})]});
+const pngHeader=new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,2,0,0,0,2]);
+Object.defineProperty(input,'files',{configurable:true,value:[new w.File([pngHeader],'sample.png',{type:'image/png'})]});
 input.dispatchEvent(new w.Event('change'));await new Promise(resolve=>setTimeout(resolve,0));
 assert.equal(closed,true);assert.equal(d.getElementById('copy').disabled,false);assert.equal(d.getElementById('download').disabled,false);
 assert.ok(d.getElementById('output').textContent.length>0);
@@ -62,8 +64,10 @@ w.KovaWebGPU.create=()=>({start:async()=>({stop(){stopCount++;}})});d.getElement
 // An older decode resolving after a newer invalid choice must not restore stale output.
 let finishDecode, staleClosed=false;
 w.createImageBitmap=()=>new Promise(resolve=>{finishDecode=resolve;});
-Object.defineProperty(input,'files',{configurable:true,value:[new w.File(['image'],'old.png',{type:'image/png'})]});input.dispatchEvent(new w.Event('change'));
+Object.defineProperty(input,'files',{configurable:true,value:[new w.File([pngHeader],'old.png',{type:'image/png'})]});input.dispatchEvent(new w.Event('change'));await new Promise(resolve=>setTimeout(resolve,0));assert.equal(typeof finishDecode,'function');
 Object.defineProperty(input,'files',{configurable:true,value:[new w.File(['bad'],'bad.txt',{type:'text/plain'})]});input.dispatchEvent(new w.Event('change'));
 finishDecode({width:2,height:2,close(){staleClosed=true;}});await new Promise(resolve=>setTimeout(resolve,0));
 assert.equal(staleClosed,true);assert.equal(d.getElementById('copy').disabled,true);assert.equal(d.getElementById('output').textContent,'');
+let decodeCalls=0;w.createImageBitmap=async()=>{decodeCalls++;throw Error('should not decode');};
+Object.defineProperty(input,'files',{configurable:true,value:[new w.File(['bad'],'fake.png',{type:'image/png'})]});input.dispatchEvent(new w.Event('change'));await new Promise(resolve=>setTimeout(resolve,0));assert.equal(decodeCalls,0);assert.match(d.getElementById('studioStatus').textContent,/Không đọc/);
 await w.happyDOM.abort();console.log('ASCII workspace example data, search, filters, starring, EN/VI and theme passed');

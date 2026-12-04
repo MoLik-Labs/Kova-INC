@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const scope={};vm.runInNewContext(await readFile('experiments/ascii-workspace/image-guard.js','utf8'),scope);
+const {inspect,MAX_BYTES}=scope.KovaImageGuard;
+const dims=(bytes,type)=>{const {width,height}=inspect(bytes,type);return [width,height];};
+const png=(width,height)=>{const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(13,8);b.write('IHDR',12);b.writeUInt32BE(width,16);b.writeUInt32BE(height,20);return b;};
+const gif=(width,height)=>{const b=Buffer.alloc(10);b.write('GIF89a');b.writeUInt16LE(width,6);b.writeUInt16LE(height,8);return b;};
+const jpeg=Buffer.from([0xff,0xd8,0xff,0xe1,0,4,1,2,0xff,0xc0,0,8,8,0,2,0,3,1,0]);
+const webp=(kind)=>{const b=Buffer.alloc(30);b.write('RIFF',0);b.writeUInt32LE(22,4);b.write('WEBP',8);b.write(kind,12);b.writeUInt32LE(10,16);return b;};
+const vp8x=webp('VP8X');vp8x.writeUIntLE(99,24,3);vp8x.writeUIntLE(49,27,3);
+const vp8l=webp('VP8L');vp8l[20]=0x2f;vp8l[21]=9;vp8l[22]=0;vp8l[23]=4;vp8l[24]=0;
+const vp8=webp('VP8 ');vp8.set([0x9d,1,0x2a],23);vp8.writeUInt16LE(120,26);vp8.writeUInt16LE(240,28);
+assert.deepEqual(dims(png(200,100),'image/png'),[200,100]);
+assert.deepEqual(dims(gif(5,7),'image/gif'),[5,7]);
+assert.deepEqual(dims(jpeg,'image/jpeg'),[3,2]);
+assert.deepEqual(dims(vp8x,'image/webp'),[100,50]);
+assert.deepEqual(dims(vp8l,'image/webp'),[10,17]);
+assert.deepEqual(dims(vp8,'image/webp'),[120,240]);
+const hero=await readFile('experiments/ascii-workspace/assets/deep-current.jpg');assert.deepEqual(dims(hero,'image/jpeg'),[1376,768]);
+for(const [bytes,type] of [[png(0,3),'image/png'],[png(40000,1),'image/png'],[png(10000,5000),'image/png'],[png(2,2),'image/jpeg'],[gif(0,1),'image/gif'],[jpeg.subarray(0,12),'image/jpeg'],[vp8x.subarray(0,27),'image/webp'],[Buffer.alloc(MAX_BYTES+1),'image/png']])assert.throws(()=>inspect(bytes,type));
+const corrupt=Buffer.from(vp8x);corrupt.writeUInt32LE(900,16);assert.throws(()=>inspect(corrupt,'image/webp'));
+for(let length=0;length<200;length++){const b=Buffer.alloc(length);for(let i=0;i<length;i++)b[i]=(i*73+length*41)%256;assert.throws(()=>inspect(b,'image/png'));}
+console.log('ASCII image header guard: PNG, GIF, JPEG, VP8/VP8L/VP8X, limits and malformed inputs passed');

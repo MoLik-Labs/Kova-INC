@@ -82,12 +82,15 @@
     const version=++imageVersion,file=event.target.files?.[0];
     sample=null;$('copy').disabled=true;$('download').disabled=true;$('clear').disabled=true;$('output').textContent='';$('studioStatus').textContent='';
     if(!file)return;
-    if(file.size>10*1024*1024||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){$('studioStatus').textContent=t('imageError');return;}
+    if(file.size>KovaImageGuard.MAX_BYTES||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){$('studioStatus').textContent=t('imageError');return;}
     let bitmap;
     try{
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      if(version!==imageVersion)return;
+      const dimensions=KovaImageGuard.inspect(bytes,file.type);
       bitmap=await createImageBitmap(file);
       if(version!==imageVersion)return;
-      if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>40000000)throw Error('image too large');
+      if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>KovaImageGuard.MAX_PIXELS||bitmap.width*bitmap.height!==dimensions.width*dimensions.height)throw Error('image dimensions mismatch');
       // Character cells are approximately twice as tall as they are wide.
       const scale=Math.min(100/bitmap.width,120/(bitmap.height*0.5));
       const canvas=document.createElement('canvas');

@@ -43,6 +43,7 @@ try {
   await page.getByRole('button',{name:'Switch to Vietnamese'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'vi');
   await page.getByRole('button',{name:'Chuyển sang giao diện sáng'}).click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await page.locator('#search').fill('quiet');assert.equal(await page.locator('.file-row').count(),1);await page.locator('#search').fill('');
+  await page.evaluate(()=>{const original=window.createImageBitmap;window.__decodeCalls=0;window.createImageBitmap=(...args)=>{window.__decodeCalls++;return original(...args);};});
   await page.locator('#imageInput').setInputFiles(root+'/assets/deep-current.jpg');
   await page.waitForFunction(()=>!document.querySelector('#copy').disabled);
   const first=await page.locator('#output').textContent();assert.ok(first.length>100);
@@ -54,6 +55,16 @@ try {
   assert.equal(download.suggestedFilename(),'kova-ascii.txt');
   const downloaded=await readFile(await download.path(),'utf8');assert.equal(downloaded,inverted+'\n');
   await page.locator('#clear').click();assert.equal(await page.locator('#output').textContent(),'');assert.equal(await page.locator('#copy').isDisabled(),true);
+  // Decode actual local PNG, GIF and (when supported by Chrome) WebP bytes.
+  const generated=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=4;c.height=4;const x=c.getContext('2d');x.fillStyle='#357fbb';x.fillRect(0,0,4,4);return {png:c.toDataURL('image/png'),webp:c.toDataURL('image/webp')};});
+  const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64');
+  const cases=[['image/png','image.png',Buffer.from(generated.png.split(',')[1],'base64')],['image/gif','image.gif',gif]];
+  if(generated.webp.startsWith('data:image/webp'))cases.push(['image/webp','image.webp',Buffer.from(generated.webp.split(',')[1],'base64')]);
+  for(const [mimeType,name,buffer] of cases){await page.locator('#imageInput').setInputFiles({name,mimeType,buffer});await page.waitForFunction(()=>!document.querySelector('#copy').disabled);assert.ok((await page.locator('#output').textContent()).length>0);await page.locator('#clear').click();}
+  const before=await page.evaluate(()=>window.__decodeCalls);
+  await page.locator('#imageInput').setInputFiles({name:'fake.png',mimeType:'image/png',buffer:Buffer.from('not png')});
+  await page.waitForFunction(()=>/Không đọc/.test(document.querySelector('#studioStatus').textContent));
+  assert.equal(await page.evaluate(()=>window.__decodeCalls),before,'malformed image must not reach decoder');
   await page.locator('#imageInput').setInputFiles({name:'not-an-image.txt',mimeType:'text/plain',buffer:Buffer.from('not an image')});
   assert.equal(await page.locator('#copy').isDisabled(),true);assert.match(await page.locator('#studioStatus').textContent(),/Không đọc/);
   await page.setViewportSize({width:375,height:812});
