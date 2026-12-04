@@ -25,6 +25,8 @@ try {
   page.on('request',request=>{if(!request.url().startsWith(origin+'/')&&!request.url().startsWith('blob:'))outside.push(request.url());});
   await page.goto(origin+'/',{waitUntil:'networkidle'});
   assert.equal(await page.locator('.file-row').count(),12);
+  assert.equal(await page.locator('.reference-card').count(),4);
+  for(let i=0;i<4;i++)assert.ok((await page.locator('#reference-'+i).textContent()).length>500);
   assert.equal(await page.locator('.hero').getAttribute('data-art'),'ascii');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'desktop overflow');
   await mkdir('test-results/ascii-workspace',{recursive:true});

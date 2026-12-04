@@ -4,9 +4,9 @@ This plan is a sequence of verifiable milestones, not a claim of completion or a
 
 ## 0 · Visual foundation / Nền tảng thị giác — in progress
 
-- Reference direction: monochrome halftone landscapes, restrained grain, deep-water blues and luminous character forms. Avoid copying the user-provided images; make original assets and actual text-based art, not only raster images.
+- Reference direction: monochrome halftone landscapes, restrained grain, deep-water blues and luminous character forms. The user requested direct visual reproduction; four text studies derive from the supplied images. Their rights are unverified, so verify permission before production or downstream redistribution. Also maintain original assets and actual text-based art, not only raster images.
 - Maintain a cohesive type, spacing, color and focus system in dark and light themes; preserve EN/VI and mobile layout. All art is static by default; reduced-motion remains safe.
-- Current deliverables: a locally hosted experiment, derived static ASCII hero, two procedural studies, image conversion studio and fictional library. Hero illustration is AI-generated and explicitly attributed. No external fonts, trackers or CDN.
+- Current deliverables: a locally hosted experiment, derived static ASCII hero, two procedural studies, four reference-derived text studies, image conversion studio and fictional library. Hero illustration is AI-generated and explicitly attributed. No external fonts, trackers or CDN.
 - Gate: review CI-generated desktop and mobile screenshots on real devices, audit keyboard focus, color contrast and assistive technology, and review with the user before promoting the design. Current README image is artwork, **not a real screenshot**.
 
 ## 1 · ASCII studio / Xưởng ASCII

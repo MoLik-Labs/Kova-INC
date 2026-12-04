@@ -1,6 +1,6 @@
 # Kova ASCII workspace — design experiment
 
-A self-hosted, static design study inspired by the user's halftone landscape and blue luminous character references. This is **not** Kova's actual file manager: the library contains fictional examples, stars reset on reload, and no account or storage is connected. The hero can switch between an original AI-generated raster illustration and a precomputed character rendering derived from that artwork. The gallery studies and converter render characters in the browser. See [research and attribution](RESEARCH.md) for the tools consulted and license caveats.
+A self-hosted, static design study inspired by the user's halftone landscape and blue luminous character references. This is **not** Kova's actual file manager: the library contains fictional examples, stars reset on reload, and no account or storage is connected. The hero can switch between an original AI-generated raster illustration and a precomputed character rendering derived from that artwork. The gallery includes both procedural studies and four character renderings derived directly from user-supplied reference images; the originals are not included. Authorship and redistribution rights of those references are unverified, so confirm permission before reuse or production distribution. The converter renders characters in the browser. See [research and attribution](RESEARCH.md) for the tools consulted and license caveats.
 
 ## Run locally
 
@@ -21,3 +21,5 @@ Choose a local PNG, JPEG, WebP or GIF to explore ordered halftone, luminous and 
 The checked-in `hero-art.js` is generated from the original hero asset with `python3 tools/build-hero.py` (optional Pillow dependency). It is static and needs no image decoding at runtime. See the [long-term roadmap](ROADMAP.md) for quality gates and staged integration.
 
 A real Chromium run at commit `0d888e8` passed the automated desktop/mobile, image decoding, conversion and TXT-download smoke checks: [CI run and screenshot artifacts](https://github.com/MoLik-Labs/Kova-INC/actions/runs/47362452868). GitHub artifacts expire; these screenshots are not embedded in this repository. The run is not a manual visual, screen-reader, or physical-device audit.
+
+To regenerate the reference-derived character studies, run `python3 tools/build-reference-studies.py CLOUDS BRIDGE UNDERWATER FIGURE` with Pillow installed and paths to the four authorized reference images. The supplied originals are not included in the repository.
