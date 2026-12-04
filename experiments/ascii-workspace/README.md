@@ -20,6 +20,6 @@ Choose a local PNG, JPEG, WebP or GIF to explore ordered halftone, luminous and 
 
 The checked-in `hero-art.js` is generated from the original hero asset with `python3 tools/build-hero.py` (optional Pillow dependency). It is static and needs no image decoding at runtime. See the [long-term roadmap](ROADMAP.md) for quality gates and staged integration.
 
-A real Chromium run at commit `3d29672` passed the automated desktop/mobile, image decoding, conversion and TXT-download smoke checks: [CI run and screenshot artifacts](https://github.com/MoLik-Labs/Kova-INC/actions/runs/47367149619). GitHub artifacts expire; these screenshots are not embedded in this repository. The run is not a manual visual, screen-reader, or physical-device audit.
+A real Chromium run at commit `dbfea35` passed the automated desktop/mobile, image decoding, conversion, TXT-download and selected axe WCAG automated checks (desktop dark and mobile light): [CI run and screenshot artifacts](https://github.com/MoLik-Labs/Kova-INC/actions/runs/47367654443). GitHub artifacts expire; these screenshots are not embedded in this repository. The run is not a manual visual, screen-reader, or physical-device audit.
 
 To regenerate the reference-derived character studies, run `python3 tools/build-reference-studies.py CLOUDS BRIDGE UNDERWATER FIGURE` with Pillow installed and paths to the four authorized reference images. The supplied originals are not included in the repository.
