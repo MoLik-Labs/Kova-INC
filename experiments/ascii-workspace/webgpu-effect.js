@@ -50,15 +50,15 @@ struct Params { resolution: vec2f, time: f32, pad: f32 };
           try {
             if(time-last>=33){last=time;resize();device.queue.writeBuffer(buffer,0,new Float32Array([canvas.width,canvas.height,time/1000,0]));const encoder=device.createCommandEncoder();const pass=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),clearValue:{r:0,g:0,b:0,a:0},loadOp:'clear',storeOp:'store'}]});pass.setPipeline(pipeline);pass.setBindGroup(0,bind);pass.draw(3);pass.end();device.queue.submit([encoder.finish()]);}
             frame=env.requestAnimationFrame(tick);
-          } catch(error){stop();onError(error);}
+          } catch(error){stop();onError(new Error('frame: '+(error?.message || 'unknown')));}
         }
         function sync(){if(shouldRender()){if(!frame)frame=env.requestAnimationFrame(tick);}else if(frame){env.cancelAnimationFrame(frame);frame=0;}}
         function stop(){if(stopped)return;stopped=true;if(frame)env.cancelAnimationFrame(frame);frame=0;doc.removeEventListener('visibilitychange',sync);observer?.disconnect();device.removeEventListener?.('uncapturederror',onGpuError);buffer.destroy();context.unconfigure?.();device.destroy();}
-        function onGpuError(event){stop();onError(event.error || new Error('gpu-error'));}
+        function onGpuError(event){stop();onError(new Error('uncaptured: '+(event.error?.message || 'unknown')));}
         doc.addEventListener('visibilitychange',sync);
         device.addEventListener?.('uncapturederror',onGpuError);
         if(env.IntersectionObserver){visible=false;observer=new env.IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);sync();});observer.observe(canvas);}
-        device.lost.then(info=>{if(!stopped){stop();onError(new Error(info?.message || 'device-lost'));}});
+        device.lost.then(info=>{if(!stopped){stop();onError(new Error('device lost ('+(info?.reason || 'unknown')+'): '+(info?.message || 'unknown')));}});
         sync();
         return {stop};
       } catch(error) {buffer?.destroy();context?.unconfigure?.();device?.destroy();throw error;}
