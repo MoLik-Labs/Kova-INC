@@ -68,6 +68,7 @@ try {
   // explicitly verify that enabling the effect falls back cleanly.
   const gpuContext=await browser.newContext({viewport:{width:900,height:700},reducedMotion:'no-preference'});
   const gpuPage=await gpuContext.newPage(),gpuErrors=[],gpuConsole=[];gpuPage.on('pageerror',error=>gpuErrors.push(error.message));gpuPage.on('console',message=>{if(message.type()==='warning'||message.type()==='error')gpuConsole.push(message.text());});
+  await gpuPage.addInitScript(()=>{if(globalThis.GPUDevice){const original=GPUDevice.prototype.destroy;GPUDevice.prototype.destroy=function(){console.warn('GPU destroy stack: '+new Error().stack);return original.call(this);};}});
   await gpuPage.goto(origin+'/',{waitUntil:'networkidle'});
   await gpuPage.locator('#gpuToggle').click();
   await gpuPage.waitForFunction(()=>/enabled|unavailable/i.test(document.querySelector('#gpuStatus').textContent),null,{timeout:20000});
