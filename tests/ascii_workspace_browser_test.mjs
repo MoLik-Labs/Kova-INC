@@ -1,0 +1,53 @@
+// Real Chromium smoke test; requires CHROME_PATH (or Google Chrome on PATH).
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile, mkdir} from 'node:fs/promises';
+import {resolve, extname} from 'node:path';
+import {chromium} from 'playwright-core';
+const root=resolve('experiments/ascii-workspace');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const server=createServer(async(req,res)=>{
+  try {
+    const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    const file=resolve(root,'.'+(path==='/'?'/index.html':path));
+    if(!file.startsWith(root+'/'))throw Error('invalid path');
+    const data=await readFile(file);res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream','x-content-type-options':'nosniff'});res.end(data);
+  } catch {res.writeHead(404);res.end();}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin=`http://127.0.0.1:${server.address().port}`;
+let browser;
+try {
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+  const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce',acceptDownloads:true});
+  const page=await context.newPage(),errors=[],outside=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{if(!request.url().startsWith(origin+'/')&&!request.url().startsWith('blob:'))outside.push(request.url());});
+  await page.goto(origin+'/',{waitUntil:'networkidle'});
+  assert.equal(await page.locator('.file-row').count(),12);
+  assert.equal(await page.locator('.hero').getAttribute('data-art'),'ascii');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'desktop overflow');
+  await mkdir('test-results/ascii-workspace',{recursive:true});
+  await page.screenshot({path:'test-results/ascii-workspace/desktop.png',fullPage:true});
+  await page.getByRole('button',{name:'View artwork'}).click();assert.equal(await page.locator('.hero').getAttribute('data-art'),'image');
+  await page.getByRole('button',{name:'Switch to Vietnamese'}).click();assert.equal(await page.locator('html').getAttribute('lang'),'vi');
+  await page.getByRole('button',{name:'Chuyển sang giao diện sáng'}).click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+  await page.locator('#search').fill('quiet');assert.equal(await page.locator('.file-row').count(),1);await page.locator('#search').fill('');
+  await page.locator('#imageInput').setInputFiles(root+'/assets/deep-current.jpg');
+  await page.waitForFunction(()=>!document.querySelector('#copy').disabled);
+  const first=await page.locator('#output').textContent();assert.ok(first.length>100);
+  await page.locator('#artMode').selectOption('glow');assert.notEqual(await page.locator('#output').textContent(),first);
+  await page.locator('#invert').check();const inverted=await page.locator('#output').textContent();assert.ok(inverted.length>0);
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+  assert.equal(download.suggestedFilename(),'kova-ascii.txt');
+  const downloaded=await readFile(await download.path(),'utf8');assert.equal(downloaded,inverted+'\n');
+  await page.locator('#clear').click();assert.equal(await page.locator('#output').textContent(),'');assert.equal(await page.locator('#copy').isDisabled(),true);
+  await page.locator('#imageInput').setInputFiles({name:'not-an-image.txt',mimeType:'text/plain',buffer:Buffer.from('not an image')});
+  assert.equal(await page.locator('#copy').isDisabled(),true);assert.match(await page.locator('#studioStatus').textContent(),/Không đọc/);
+  await page.setViewportSize({width:375,height:812});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile overflow');
+  await page.screenshot({path:'test-results/ascii-workspace/mobile.png',fullPage:true});
+  assert.deepEqual(errors,[],'browser errors');assert.deepEqual(outside,[],'unexpected external requests');
+  console.log('Real Chromium: desktop/mobile, image decoding, ASCII modes, download, EN/VI and theme passed.');
+  await context.close();
+} finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

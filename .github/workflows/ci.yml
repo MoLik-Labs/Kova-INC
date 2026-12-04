@@ -219,3 +219,24 @@ jobs:
 
       - name: Run performance & memory benchmarks
         run: make -j2 bench
+
+  ascii-browser:
+    name: ASCII workspace real-browser smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test in Chromium
+        run: node tests/ascii_workspace_browser_test.mjs
+      - name: Upload desktop and mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ascii-workspace-screenshots
+          path: test-results/ascii-workspace/*.png
+          if-no-files-found: ignore

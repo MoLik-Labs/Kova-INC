@@ -7,13 +7,13 @@ This plan is a sequence of verifiable milestones, not a claim of completion or a
 - Reference direction: monochrome halftone landscapes, restrained grain, deep-water blues and luminous character forms. Avoid copying the user-provided images; make original assets and actual text-based art, not only raster images.
 - Maintain a cohesive type, spacing, color and focus system in dark and light themes; preserve EN/VI and mobile layout. All art is static by default; reduced-motion remains safe.
 - Current deliverables: a locally hosted experiment, derived static ASCII hero, two procedural studies, image conversion studio and fictional library. Hero illustration is AI-generated and explicitly attributed. No external fonts, trackers or CDN.
-- Gate: capture actual desktop and mobile screenshots, audit keyboard focus, color contrast and assistive technology, and review with the user before promoting the design. Current README image is artwork, **not a real screenshot**.
+- Gate: review CI-generated desktop and mobile screenshots on real devices, audit keyboard focus, color contrast and assistive technology, and review with the user before promoting the design. Current README image is artwork, **not a real screenshot**.
 
 ## 1 · ASCII studio / Xưởng ASCII
 
 - Current: first-frame PNG/JPEG/WebP/GIF processing, bounded output dimensions, halftone, luminous and classic modes, contrast/inversion, local TXT export and copy. Source images remain in browser memory; no application upload.
 - Next: measurable portrait and landscape quality comparisons; configurable width and character aspect ratio; explicit transparency/background control; download PNG/SVG only after safe escaping and export tests; accessible error and progress feedback.
-- Gate: real-browser tests of valid/invalid/large files, image decoding, copy/download, racing selections, transparency and responsive behavior. The current decoded-pixel limit is checked after the browser decodes; it does not prevent all memory exhaustion.
+- Gate: real-browser tests of valid/invalid/large files, image decoding, copy/download, racing selections, transparency and responsive behavior. The automated browser smoke covers a subset; it does not establish the full gate. The current decoded-pixel limit is checked after the browser decodes; it does not prevent all memory exhaustion.
 
 ## 2 · Product design system / Hệ thiết kế sản phẩm
 

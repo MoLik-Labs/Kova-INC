@@ -33,6 +33,7 @@
     "@astrojs/markdown-remark": "7.3.0",
     "@astrojs/starlight": "0.43.2",
     "astro": "7.4.13",
-    "happy-dom": "21.0.4"
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.58.2"
   }
 }

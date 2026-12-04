@@ -15,7 +15,7 @@ assert.ok(d.getElementById('study-current').textContent.includes('X'));
 d.getElementById('search').value='quiet';d.getElementById('search').dispatchEvent(new w.Event('input'));assert.equal(list.querySelectorAll('.file-row').length,1);assert.match(list.textContent,/Quiet mornings/);
 d.getElementById('search').value='not found';d.getElementById('search').dispatchEvent(new w.Event('input'));assert.match(list.textContent,/No example files/);
 d.getElementById('search').value='';d.getElementById('search').dispatchEvent(new w.Event('input'));d.querySelector('[data-view="images"]').click();assert.equal(list.querySelectorAll('.file-row').length,4);
-d.querySelector('[data-view="starred"]').click();assert.equal(list.querySelectorAll('.file-row').length,2);list.querySelector('.star').click();assert.equal(list.querySelectorAll('.file-row').length,1);
+d.querySelector('[data-view="starred"]').click();assert.equal(list.querySelectorAll('.file-row').length,2);list.querySelector('.star').focus();list.querySelector('.star').click();assert.equal(list.querySelectorAll('.file-row').length,1);assert.equal(d.activeElement.dataset.view,'starred');
 d.getElementById('language').click();assert.equal(d.documentElement.lang,'vi');assert.equal(d.getElementById('viewTitle').textContent,'Đã đánh dấu');
 for(const node of d.querySelectorAll('[data-i18n]'))assert.notEqual(node.textContent.trim(),node.dataset.i18n);
 d.getElementById('theme').click();assert.equal(d.documentElement.dataset.theme,'light');
