@@ -20,7 +20,7 @@ async function eventually(predicate, message, timeout = 2000) {
   assert.fail(message);
 }
 
-function createHarness({ path = '/', role = 2, items = [], backendDown = false } = {}) {
+function createHarness({ path = '/', role = 2, items = [], backendDown = false, designPref = null } = {}) {
   const window = new Window({ url: `http://kova.test${path}` });
   let collatorCreations = 0;
   const OriginalCollator = window.Intl.Collator;
@@ -28,6 +28,7 @@ function createHarness({ path = '/', role = 2, items = [], backendDown = false }
   window.document.write(html);
   window.document.close();
   window.localStorage.setItem('kova.session.v1', 'smoke-token');
+  if (designPref !== null) window.localStorage.setItem('kova.design', designPref);
   const calls = [];
   const files = items.length ? items : [{ name: 'hello.txt', size: 12, is_dir: false, modified: '2026-11-16T00:00:00Z', type: 5 }];
   const user = role === 2
@@ -306,22 +307,34 @@ async function testGuestControls() {
 }
 
 async function testOptInAsciiTheme() {
-  const { window, calls } = createHarness({ path: '/?design=ascii' });
+  const { window, calls } = createHarness({ path: '/?design=ascii&other=keep#section' });
   const { document } = window;
   await eventually(() => document.querySelector('#explorerContent tbody tr'), 'ASCII theme explorer did not load');
   assert.equal(document.documentElement.dataset.design, 'ascii');
+  assert.equal(document.getElementById('btnDesign').getAttribute('aria-pressed'), 'true');
+  assert.equal(window.localStorage.getItem('kova.design'), null, 'a query alone must not write preference');
   assert.ok(calls.some(call => call.path === '/api/fs/list'), 'ASCII styling must retain the real explorer API');
   document.getElementById('btnLang').click();
   document.getElementById('btnTheme').click();
-  assert.equal(document.documentElement.dataset.design, 'ascii');
-  assert.equal(window.localStorage.getItem('kova.design'), null, 'visual experiment must not persist');
+  assert.match(document.getElementById('btnDesign').getAttribute('aria-label'), /Thiết kế ASCII/);
+  document.getElementById('btnDesign').click();
+  assert.equal(document.documentElement.hasAttribute('data-design'), false);
+  assert.equal(document.getElementById('btnDesign').getAttribute('aria-pressed'), 'false');
+  assert.equal(window.localStorage.getItem('kova.design'), 'default');
+  assert.equal(window.location.search, '?other=keep');assert.equal(window.location.hash, '#section');
+  document.getElementById('btnDesign').click();
+  assert.equal(document.documentElement.dataset.design, 'ascii');assert.equal(window.localStorage.getItem('kova.design'), 'ascii');
   window.happyDOM.abort();
   const defaultView = createHarness({ path: '/?design=unknown' });
-  assert.equal(defaultView.window.document.documentElement.hasAttribute('data-design'), false);
-  defaultView.window.happyDOM.abort();
-  const share = createHarness({ path: '/s/share-123?design=ascii', role: 1 });
+  assert.equal(defaultView.window.document.documentElement.hasAttribute('data-design'), false);defaultView.window.happyDOM.abort();
+  const saved = createHarness({ designPref: 'ascii' });
+  assert.equal(saved.window.document.documentElement.dataset.design, 'ascii');saved.window.happyDOM.abort();
+  const override = createHarness({ path: '/?design=default', designPref: 'ascii' });
+  assert.equal(override.window.document.documentElement.hasAttribute('data-design'), false);
+  assert.equal(override.window.localStorage.getItem('kova.design'), 'ascii');override.window.happyDOM.abort();
+  const share = createHarness({ path: '/s/share-123?design=ascii&preserve=1', role: 1 });
   await eventually(() => !share.window.document.getElementById('shareView').hidden, 'ASCII design must preserve share routes');
-  assert.equal(share.window.document.documentElement.dataset.design, 'ascii');
+  share.window.document.getElementById('btnDesign').click();assert.equal(share.window.location.pathname, '/s/share-123');assert.equal(share.window.location.search, '?preserve=1');
   share.window.happyDOM.abort();
 }
 

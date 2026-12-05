@@ -2046,3 +2046,8 @@ textarea.input {
 :root[data-design="ascii"] .topbar { border-bottom-style: dotted; }
 :root[data-design="ascii"] .sidebar { border-right-style: dotted; }
 :root[data-design="ascii"] .stage-title { font-family: var(--font-mono); letter-spacing: -.035em; }
+
+/* Independent of light/dark; available in the mobile navigation drawer too. */
+.sidebar-design { width: calc(100% - 24px); margin: 8px 12px; border: 1px solid var(--line); }
+.sidebar-design[aria-pressed="true"] { color: var(--action); background: var(--action-soft); border-color: var(--line-strong); }
+.design-glyph { font: 700 1rem var(--font-mono); width: 20px; text-align: center; }
