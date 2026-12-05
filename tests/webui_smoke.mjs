@@ -311,6 +311,9 @@ async function testOptInAsciiTheme() {
   const { document } = window;
   await eventually(() => document.querySelector('#explorerContent tbody tr'), 'ASCII theme explorer did not load');
   assert.equal(document.documentElement.dataset.design, 'ascii');
+  assert.equal(document.getElementById('asciiMasthead').getAttribute('aria-hidden'), 'true');
+  assert.match(document.getElementById('asciiMasthead').textContent, /KOVA/);
+  assert.equal(document.querySelectorAll('#asciiMasthead button, #asciiMasthead a, #asciiMasthead input').length, 0);
   assert.equal(document.getElementById('btnDesign').getAttribute('aria-pressed'), 'true');
   assert.equal(window.localStorage.getItem('kova.design'), null, 'a query alone must not write preference');
   assert.ok(calls.some(call => call.path === '/api/fs/list'), 'ASCII styling must retain the real explorer API');

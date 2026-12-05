@@ -24,7 +24,7 @@ This plan is a sequence of verifiable milestones, not a claim of completion or a
 ## 3 · Real Kova integration / Tích hợp Kova thực
 
 - Inventory existing Kova routes, uploads, drivers, security controls and accessibility before any replacement. Map each screen to actual APIs and authorization rules; remove fictional data from real views. Preserve core functions rather than swapping in the demo.
-- A first experimental CSS-only sea-ink layer is available in the native UI through an opt-in sidebar control and temporary `?design=ascii` query; the control stores a browser-local preference, while the query alone does not. It leaves the default UI, APIs and permissions unchanged. Integrate further incrementally behind explicit opt-in with regression tests, path-scoped permissions, and clear rollback. Never use a demo as a security boundary. Validate large directories, slow networks and multi-user isolation.
+- An experimental sea-ink layer with an original static ASCII masthead and decorative state illustrations is available in the native UI through an opt-in sidebar control and temporary `?design=ascii` query; the control stores a browser-local preference, while the query alone does not. It leaves the default UI, APIs and permissions unchanged. Integrate further incrementally behind explicit opt-in with regression tests, path-scoped permissions, and clear rollback. Never use a demo as a security boundary. Validate large directories, slow networks and multi-user isolation.
 - Gate: feature parity matrix, integration and security tests, validated deployment and rollback, user review. Render and Cloudflare are independent targets and require separate evidence; a static site is not a backend.
 
 ## 4 · Maintenance / Bảo trì

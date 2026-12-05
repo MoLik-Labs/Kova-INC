@@ -517,7 +517,7 @@
     $('explorerContent').innerHTML = `<div class="skeleton-list" aria-label="${esc(t('loading'))}">${'<div class="skeleton-row"></div>'.repeat(6)}</div>`;
   }
   function stateBox(title, desc, action = '') {
-    return `<div class="state-box"><div class="state-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v10H3zM6 8.5h8M6 11.5h5"/></svg></div><h2 class="state-title">${esc(title)}</h2><p class="state-desc">${esc(desc)}</p>${action ? `<div class="state-actions">${action}</div>` : ''}</div>`;
+    return `<div class="state-box"><div class="state-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v10H3zM6 8.5h8M6 11.5h5"/></svg></div><pre class="ascii-state-art" aria-hidden="true">   .----------.\n   | .  .  .  |\n   |  :    :  |\n   '----------'\n       .  +</pre><h2 class="state-title">${esc(title)}</h2><p class="state-desc">${esc(desc)}</p>${action ? `<div class="state-actions">${action}</div>` : ''}</div>`;
   }
   function itemFullPath(item) { return pathJoin(state.path, item.name); }
   function itemRow(item, index, grid = false) {

@@ -2051,3 +2051,34 @@ textarea.input {
 .sidebar-design { width: calc(100% - 24px); margin: 8px 12px; border: 1px solid var(--line); }
 .sidebar-design[aria-pressed="true"] { color: var(--action); background: var(--action-soft); border-color: var(--line-strong); }
 .design-glyph { font: 700 1rem var(--font-mono); width: 20px; text-align: center; }
+
+/* Native ASCII visual language: static, decorative, no user content or GPU. */
+.ascii-masthead { display: none; }
+:root[data-design="ascii"] .ascii-masthead {
+  min-height: 154px; display: grid; grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr);
+  align-items: center; position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid #2b5668; border-radius: var(--r-lg);
+  background: radial-gradient(ellipse at 76% 42%, #104e67 0%, #092d40 38%, #071b29 82%);
+  color: #e9fbff; pointer-events: none; user-select: none;
+}
+:root[data-design="ascii"] .ascii-masthead::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .14;
+  background-image: radial-gradient(#c9f3f7 .65px, transparent .8px); background-size: 5px 5px;
+}
+.ascii-masthead-mark { display: flex; flex-direction: column; gap: 9px; padding: 20px 24px; font: 10px/1.2 var(--font-mono); letter-spacing: .12em; color: #b2d9e2; }
+.ascii-masthead-mark strong { font: 700 clamp(26px, 3.2vw, 40px)/1 var(--font-mono); letter-spacing: -.09em; color: #f1fcff; }
+.ascii-masthead-mark strong span { color: #9de7f2; }
+.ascii-masthead-art { margin: 0; overflow: hidden; white-space: pre; text-align: center; color: #c8f4ff; text-shadow: 0 0 5px #6ecde0, 0 0 18px #228aa5; font: clamp(5px, .62vw, 9px)/1.08 var(--font-mono); }
+:root[data-design="ascii"] .surface-card, :root[data-design="ascii"] .explorer-bar { border-style: dashed; }
+:root[data-design="ascii"] .file-table thead, :root[data-design="ascii"] .nav-group-label { font-family: var(--font-mono); }
+@media (max-width: 640px) {
+  :root[data-design="ascii"] .ascii-masthead { min-height: 102px; grid-template-columns: minmax(90px, .75fr) minmax(0, 1.25fr); }
+  .ascii-masthead-mark { padding: 14px; gap: 6px; font-size: 9px; }
+  .ascii-masthead-mark strong { font-size: 25px; }
+  .ascii-masthead-art { font-size: clamp(3px, 1.1vw, 6px); }
+}
+
+/* Decorative state illustration; messages and actions remain the real UI. */
+.ascii-state-art { display: none; }
+:root[data-design="ascii"] .state-box .state-icon { display: none; }
+:root[data-design="ascii"] .ascii-state-art { display: block; margin: 0 0 var(--s-3); color: var(--action); font: 12px/1.3 var(--font-mono); white-space: pre; }

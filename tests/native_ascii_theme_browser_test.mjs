@@ -30,7 +30,13 @@ try{
   await page.goto(origin+'/?design=ascii',{waitUntil:'networkidle'});
   await page.locator('#explorerContent tbody tr').first().waitFor();
   assert.equal(await page.locator('html').getAttribute('data-design'),'ascii');
+  assert.equal(await page.locator('#asciiMasthead').isVisible(),true);
+  assert.equal(await page.locator('#asciiMasthead').getAttribute('aria-hidden'),'true');
+  assert.equal(await page.locator('#asciiMasthead button, #asciiMasthead a, #asciiMasthead input').count(),0);
+  assert.ok((await page.locator('#asciiMasthead-art, .ascii-masthead-art').textContent()).includes('#'));
   assert.ok((await page.locator('#explorerContent').textContent()).includes('example.txt'));
+  await page.locator('#filterInput').fill('not-found');await page.waitForFunction(()=>document.querySelector('#explorerContent').textContent.includes('No results'));assert.equal(await page.locator('#explorerContent .ascii-state-art').isVisible(),true);assert.equal(await page.locator('#explorerContent .ascii-state-art').getAttribute('aria-hidden'),'true');
+  await page.locator('#filterInput').fill('');await page.locator('#explorerContent tbody tr').first().waitFor();
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()),'#f1f5f4');
   await mkdir('test-results/native-ascii-theme',{recursive:true});
   await page.screenshot({path:'test-results/native-ascii-theme/desktop.png',fullPage:true});
@@ -41,11 +47,13 @@ try{
   await page.locator('#btnDesign').focus();await page.keyboard.press('Space');
   assert.equal(await page.locator('#btnDesign').getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('html').getAttribute('data-design'),null);
+  assert.equal(await page.locator('#asciiMasthead').isHidden(),true);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'btnDesign');
   assert.equal(new URL(page.url()).searchParams.has('design'),false);
   assert.equal(await page.evaluate(()=>localStorage.getItem('kova.design')),'default');
   await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('html').getAttribute('data-design'),null);
   await page.locator('#btnDesign').click();assert.equal(await page.evaluate(()=>localStorage.getItem('kova.design')),'ascii');
-  await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('html').getAttribute('data-design'),'ascii');
+  await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('html').getAttribute('data-design'),'ascii');assert.equal(await page.locator('#asciiMasthead').isVisible(),true);
   await page.goto(origin+'/?design=default',{waitUntil:'networkidle'});
   assert.equal(await page.locator('html').getAttribute('data-design'),null);
   assert.equal(await page.evaluate(()=>localStorage.getItem('kova.design')),'ascii');
