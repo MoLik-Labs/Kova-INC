@@ -1,13 +1,16 @@
 (() => {
   'use strict';
 
+  // A query can temporarily opt into the visual experiment without changing storage.
+  const requestedDesign = new URLSearchParams(location.search).get('design');
+
   const APP = 'Kova';
   const STORAGE_KEY = 'kova.session.v1';
   const I18N = {
     en: {
       skip: 'Skip to content', navOpen: 'Open navigation', home: 'Kova home', search: 'Search files or jump to path...',
       workspaceNav: 'Workspace navigation', fileExplorer: 'File explorer', layoutMode: 'Layout mode', selectedActions: 'Selected items actions', uploadProgress: 'Upload progress',
-      searchAria: 'Search files and commands', switchLanguage: 'Switch language', switchTheme: 'Switch theme',
+      searchAria: 'Search files and commands', switchLanguage: 'Switch language', switchTheme: 'Switch theme', asciiDesign: 'ASCII design (experimental)',
       console: 'Console', signIn: 'Sign in', signOut: 'Sign out', notice: 'Announcement', dismiss: 'Dismiss notice',
       explorer: 'File explorer', filter: 'Filter current folder', filterPlaceholder: 'Filter folder...', listView: 'List view',
       gridView: 'Grid view', refresh: 'Refresh folder', upload: 'Upload', uploadFolder: 'Upload folder', newFolder: 'New folder',
@@ -94,7 +97,7 @@
     vi: {
       skip: 'Bỏ qua đến nội dung', navOpen: 'Mở điều hướng', home: 'Trang chủ Kova', search: 'Tìm tệp hoặc đến đường dẫn...',
       workspaceNav: 'Điều hướng không gian làm việc', fileExplorer: 'Trình quản lý tệp', layoutMode: 'Kiểu bố cục', selectedActions: 'Thao tác với mục đã chọn', uploadProgress: 'Tiến độ tải lên',
-      searchAria: 'Tìm tệp và lệnh', switchLanguage: 'Đổi ngôn ngữ', switchTheme: 'Đổi giao diện', console: 'Bảng quản trị', signIn: 'Đăng nhập', signOut: 'Đăng xuất',
+      searchAria: 'Tìm tệp và lệnh', switchLanguage: 'Đổi ngôn ngữ', switchTheme: 'Đổi giao diện', asciiDesign: 'Thiết kế ASCII (thử nghiệm)', console: 'Bảng quản trị', signIn: 'Đăng nhập', signOut: 'Đăng xuất',
       notice: 'Thông báo', dismiss: 'Đóng thông báo', explorer: 'Trình quản lý tệp', filter: 'Lọc thư mục hiện tại', filterPlaceholder: 'Lọc thư mục...',
       listView: 'Dạng danh sách', gridView: 'Dạng lưới', refresh: 'Tải lại thư mục', upload: 'Tải lên', uploadFolder: 'Tải thư mục lên', newFolder: 'Thư mục mới',
       newFile: 'Tệp mới', fetchUrl: 'Tải từ URL', dropTitle: 'Thả tệp hoặc thư mục để tải lên', dropSub: 'Truyền trực tiếp vào thư mục hiện tại',
@@ -236,6 +239,7 @@
   const state = {
     lang: readStore('kova.language', 'en') === 'vi' ? 'vi' : 'en',
     theme: ['light', 'dark', 'system'].includes(readStore('kova.theme', 'system')) ? readStore('kova.theme', 'system') : 'system',
+    design: ['ascii', 'default'].includes(requestedDesign) ? requestedDesign : (readStore('kova.design', 'default') === 'ascii' ? 'ascii' : 'default'),
     token: getToken(), user: null, settings: {}, currentView: 'explorer', path: '/', items: [], filtered: [],
     listMeta: null, rootItems: [], canWrite: false, filter: '', view: readStore('kova.view', 'list') === 'grid' ? 'grid' : 'list',
     sort: { key: 'name', dir: 1 }, renderLimit: 160, focusIndex: -1, selected: new Set(),
@@ -324,6 +328,29 @@
     $('btnTheme')?.setAttribute('aria-label', `${t('switchTheme')}: ${theme}`);
     $('metaThemeColor')?.setAttribute('content', theme === 'dark' ? '#0a0d12' : '#f3f5f7');
   }
+  function setDesign(design, persist = false) {
+    state.design = design === 'ascii' ? 'ascii' : 'default';
+    if (state.design === 'ascii') document.documentElement.dataset.design = 'ascii';
+    else document.documentElement.removeAttribute('data-design');
+    if (persist) {
+      writeStore('kova.design', state.design);
+      // Remove only our temporary override, preserving shares, other parameters and hash.
+      try {
+        const url = new URL(location.href);
+        if (url.searchParams.has('design')) {
+          url.searchParams.delete('design');
+          history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+        }
+      } catch { /* Stored preference still works if history is unavailable. */ }
+    }
+    const button = $('btnDesign');
+    if (button) {
+      button.setAttribute('aria-pressed', String(state.design === 'ascii'));
+      button.setAttribute('aria-label', t('asciiDesign'));
+      button.setAttribute('title', t('asciiDesign'));
+      $('btnDesignLabel').textContent = t('asciiDesign');
+    }
+  }
   function applyLanguage() {
     document.documentElement.lang = state.lang;
     for (const [id, key] of Object.entries(TEXT_IDS)) {
@@ -353,6 +380,7 @@
     $('btnLang').setAttribute('title', t('switchLanguage'));
     $('paletteFoot').innerHTML = `<span><kbd>↑↓</kbd> ${esc(t('navigate'))}</span><span><kbd>↵</kbd> ${esc(t('open'))}</span><span><kbd>Esc</kbd> ${esc(t('closeShort'))}</span>`;
     setTheme(state.theme);
+    setDesign(state.design);
     if (state.currentView === 'explorer') renderExplorer();
     else if (state.currentView === 'share') renderShare();
     else if (state.currentView === 'admin') loadAdminPanel();
@@ -489,7 +517,7 @@
     $('explorerContent').innerHTML = `<div class="skeleton-list" aria-label="${esc(t('loading'))}">${'<div class="skeleton-row"></div>'.repeat(6)}</div>`;
   }
   function stateBox(title, desc, action = '') {
-    return `<div class="state-box"><div class="state-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v10H3zM6 8.5h8M6 11.5h5"/></svg></div><h2 class="state-title">${esc(title)}</h2><p class="state-desc">${esc(desc)}</p>${action ? `<div class="state-actions">${action}</div>` : ''}</div>`;
+    return `<div class="state-box"><div class="state-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v10H3zM6 8.5h8M6 11.5h5"/></svg></div><pre class="ascii-state-art" aria-hidden="true">   .----------.\n   | .  .  .  |\n   |  :    :  |\n   '----------'\n       .  +</pre><h2 class="state-title">${esc(title)}</h2><p class="state-desc">${esc(desc)}</p>${action ? `<div class="state-actions">${action}</div>` : ''}</div>`;
   }
   function itemFullPath(item) { return pathJoin(state.path, item.name); }
   function itemRow(item, index, grid = false) {
@@ -1625,6 +1653,7 @@
     const id = element.dataset.id || '';
     if (action === 'toggle-lang') { state.lang = state.lang === 'en' ? 'vi' : 'en'; writeStore('kova.language', state.lang); applyLanguage(); }
     else if (action === 'toggle-theme') setTheme(state.theme === 'system' ? 'light' : state.theme === 'light' ? 'dark' : 'system');
+    else if (action === 'toggle-design') setDesign(state.design === 'ascii' ? 'default' : 'ascii', true);
     else if (action === 'toggle-sidebar') { const open = !$('appSidebar').classList.contains('is-open'); $('appSidebar').classList.toggle('is-open', open); $('sidebarScrim').hidden = !open; $('btnMobileNav').setAttribute('aria-expanded', String(open)); syncSidebarVisibility(); }
     else if (action === 'close-sidebar') closeSidebar(true);
     else if (action === 'go-home') { if (state.currentView === 'share') { history.pushState({}, '', '/'); } await loadDir('/'); }

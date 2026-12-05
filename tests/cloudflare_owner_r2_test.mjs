@@ -31,7 +31,7 @@ try {
   assert.equal((await handleRequest(req(bob,'/v2/r2/object?key=docs%2Fa.txt'),env)).status,404);
   assert.equal((await handleRequest(req(alice,'/v2/r2/object?key=../bob/b.txt'),env)).status,400);
   assert.equal((await handleRequest(req(alice,'/v2/r2/object?key=x&key=y'),env)).status,400);
-  assert.equal((await handleRequest(req(alice,'/v2/r2/object?key=docs%2Fa.txt','PUT'),env)).status,405);
+  assert.equal((await handleRequest(req(alice,'/v2/r2/object?key=docs%2Fa.txt','PUT'),env)).status,403);
   const head=await handleRequest(req(alice,'/v2/r2/object?key=docs%2Fa.txt','HEAD'),env); assert.equal(head.status,200); assert.equal(head.headers.get('content-length'),'12');
   assert.equal((await handleRequest(req(alice,'/v2/r2/objects?prefix=..%2Fbob'),env)).status,400);
   assert.equal((await handleRequest(req(alice,'/v2/r2/objects?cursor=x&cursor=y'),env)).status,400);

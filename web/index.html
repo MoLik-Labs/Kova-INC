@@ -64,6 +64,7 @@
 <div class="app-shell" id="appShell">
   <aside class="sidebar" id="appSidebar" aria-label="Workspace navigation">
     <nav class="sidebar-scroll" id="sidebarContent"></nav>
+    <button type="button" class="nav-item sidebar-design" data-act="toggle-design" id="btnDesign" aria-pressed="false" aria-label="ASCII design (experimental)"><span class="design-glyph" aria-hidden="true">#</span><span id="btnDesignLabel">ASCII design (experimental)</span></button>
     <div class="sidebar-footer" id="sidebarFooter"></div>
   </aside>
 
@@ -88,6 +89,19 @@
 
     <!-- FILE EXPLORER VIEW -->
     <section class="view-section" id="explorerView" aria-label="File explorer">
+      <div class="ascii-masthead" id="asciiMasthead" aria-hidden="true">
+        <div class="ascii-masthead-mark"><span>K / 001</span><strong>KOVA<span>_</span></strong><span> . : + &nbsp; // &nbsp; 01</span></div>
+        <pre class="ascii-masthead-art">                       .
+              .   :+  ++:
+               :+x  xXX#Xx+
+              xx        xX#X+
+       :::+x    ...       +x#Xx     ..       ..                  :
+.    :   ::   .         .    x##X ++  ::   ::   .              :
+       .  .                   +x#@@#XXXXXX Xx +  :  .  .   :  .
+                              .  + xxxx x ++ x xXx+ : :  : :
+                                . : : : : : : : : + + +  : .
+                                   .    .  .    .    :  .</pre>
+      </div>
       <div class="explorer-bar">
         <nav class="crumbs" id="breadcrumbs" aria-label="Folder path"></nav>
         <div class="explorer-tools">

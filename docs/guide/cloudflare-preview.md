@@ -88,3 +88,21 @@ not evidence of login, storage, security or AList parity. The experimental
 owner-scoped R2 read endpoints are documented in the repository's
 `deploy/cloudflare-native/README.md`; they are not connected to the UI and are
 not suitable for production.
+
+
+## Owner-scoped R2 upload experiment
+
+The independent Worker can optionally accept create-only R2 uploads under the
+authenticated user's prefix. This API is **disabled by default**, is not in the
+UI and is not a full Kova driver. Alongside the experimental v2/R2 flags,
+`KOVA_EXPERIMENTAL_R2_WRITES=enabled` allows `PUT /v2/r2/object?key=...` with
+a live session and `Content-Length` up to 8 MiB. Existing objects return 409;
+the server never deliberately overwrites. The request is buffered and the
+session rechecked before the conditional R2 write. Requests split into more than
+65,536 stream chunks are rejected to limit processing overhead. A provider error can occur
+after creation, and revocation cannot cancel a write already started. A 404
+after an uncertain write does not prove that write will not commit later.
+Retrying the same conditional create may return 409 if either attempt commits;
+it does not prove which payload won. The local emulator is not proof of real-R2
+behavior; this is not ready for production or sensitive data. See the
+repository README for prerequisites and the scope of the legacy bearer API.

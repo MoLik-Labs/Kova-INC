@@ -1,0 +1,3 @@
+/* ASCII sea-ink design tokens. This isolated theme is not a Kova production skin. */
+html[data-design="ascii"]{--bg:#09131b;--side:#0c1922;--panel:#10222d;--line:#29424b;--text:#eef7f7;--sub:#b1c9ce;--muted:#90aeb6;--lime:#94dfeb;--hero:#0c3448;--hero-line:#285669;--ink:#061a22}
+html[data-design="ascii"][data-theme="light"]{--bg:#f1f5f4;--side:#e6efed;--panel:#fff;--line:#c7d7d8;--text:#142e36;--sub:#405d65;--muted:#536c73;--lime:#006d80;--hero:#d5ebec;--hero-line:#a5c7ca;--ink:#fff}

@@ -373,9 +373,26 @@ attachment. Keys must have nonempty, non-dot path segments without control
 characters or backslashes. Directory marker keys ending in `/` and other names
 outside these restrictions make a listing fail instead of being silently omitted.
 
-This is **read-only**, not integrated with the UI, not an AList-compatible
-storage driver and not a complete multi-user permission model. There is no
-provisioning UI, upload, deletion, quota, sharing, nested directory listing,
+The optional create-only `PUT /v2/r2/object?key=...` additionally requires
+`KOVA_EXPERIMENTAL_R2_WRITES=enabled`. It accepts a declared and independently
+counted `Content-Length` of up to 8 MiB, buffers the request, rechecks the live
+session before writing, and uses R2 `If-None-Match: *`; an existing key returns
+409 instead of being overwritten. Cookie-authenticated mutations require a
+same-origin `Origin`. Uploads with more than 65,536 stream chunks are rejected
+to limit per-request CPU overhead; legitimate extremely fragmented requests may
+also be rejected. Uploads may use more than twice their size in memory.
+A storage error or timeout can occur after the object was created. A 404 does
+not prove an earlier uncertain write has finished: it may still commit later.
+Do not assume a missing object means the upload failed. Reconcile cautiously;
+retrying the same conditional create may return 409 if either attempt commits,
+but does not by itself prove which payload won. D1 session checks and R2 writes are not one transaction;
+revoking a session after the check does not stop an already-started write.
+Conditional create was tested with mock and local workerd/R2 emulation, **not
+real Cloudflare**.
+
+This is not integrated with the UI, not an AList-compatible storage driver and
+not a complete multi-user permission model. There is no provisioning UI,
+deletion, overwrite, multipart upload, quota, sharing, nested directory listing,
 range support, throttling or production-ready authentication. Access is per
 user ID, not path-scoped roles. Never reuse a deleted user ID while its objects
 remain: a new user with the same ID would inherit that prefix. Revoking a

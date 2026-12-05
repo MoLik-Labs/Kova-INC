@@ -6,6 +6,20 @@
 - **Engine:** C++20, with streaming I/O and Linux `sendfile` support
 - **License:** AGPL-3.0 (see [`LICENSE`](LICENSE))
 
+## ASCII workspace concept
+
+![Original AI-generated underwater hero artwork for the ASCII workspace concept](experiments/ascii-workspace/assets/deep-current.jpg)
+
+[View the illustrative workspace layout](experiments/ascii-workspace/assets/preview.svg) · [Desktop and mobile screenshots from the Chromium smoke run](https://github.com/MoLik-Labs/Kova-INC/actions/runs/47526285124) (download the `ascii-workspace-screenshots` artifact for the standalone design and native UI with a mock API; GitHub artifacts expire)
+
+The artwork above is an **AI-generated hero asset, not a screenshot** of the experimental, standalone design. The linked layout illustration is also not a screenshot. The [interactive concept](experiments/ascii-workspace/) uses fictional files and is not connected to Kova or any storage. It includes EN/VI, light/dark themes, a static image-derived ASCII hero, four character renderings derived from supplied reference images, an isolated ASCII color theme, an optional WebGPU character-grid effect with a static fallback, and a browser-local image-to-ASCII studio with halftone, luminous, and classic character modes. WebGPU is off by default, honors reduced motion and requires a compatible secure context; real-device GPU performance remains unverified. Start it locally with `python3 -m http.server 8000 --directory experiments/ascii-workspace` and visit `http://localhost:8000/`. Rights to the supplied reference images and their derivatives are unverified; confirm permission before reuse or production distribution. The image decoder and clipboard require a modern browser; header checks reduce obvious oversized inputs but decoding can still consume substantial memory. Do not use this prototype as a production file manager.
+
+The native Kova UI also has an **experimental, opt-in sea-ink styling layer**. Use **ASCII design (experimental)** in the navigation sidebar to turn it on or off; your choice is stored in that browser. `?design=ascii` or `?design=default` temporarily overrides the saved choice without changing it. When you use the sidebar control, that query parameter is removed while other parameters are preserved. This adds an original, static ASCII masthead and state illustrations alongside sea-ink tokens and typography; it uses the existing native UI and its APIs, not the demo library. It does not include the standalone studio or WebGPU and has not been validated as a complete redesign. The default UI remains unchanged.
+
+To inspect the native UI without connecting storage, run `node tools/native-ascii-preview.mjs` and visit `http://localhost:4174/?design=ascii` on the same machine. This development-only mock shows fictional data, rejects mutations, and is not an authentication or production server. Set `PORT` to change its port.
+
+See the [ASCII research and tool shortlist](experiments/ascii-workspace/RESEARCH.md) for pinned sources and licensing caveats, and the [roadmap](experiments/ascii-workspace/ROADMAP.md) for quality gates and integration plans.
+
 ## What’s included
 
 - A responsive file explorer with list/grid layouts, large-list windowing, keyboard navigation, and FTS5 search/command palette.
