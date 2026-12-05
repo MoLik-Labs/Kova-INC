@@ -50,6 +50,7 @@ assert.equal(closed,true);assert.equal(d.getElementById('copy').disabled,false);
 assert.ok(d.getElementById('output').textContent.length>0);
 d.getElementById('artMode').value='classic';d.getElementById('artMode').dispatchEvent(new w.Event('change'));
 d.getElementById('columns').value='40';d.getElementById('columns').dispatchEvent(new w.Event('input'));assert.equal(d.getElementById('columnsValue').value,'40');assert.equal(d.getElementById('output').textContent.split('\n')[0].length,40);
+const beforeRows=d.getElementById('output').textContent.split('\n').length;d.getElementById('cellAspect').value='80';d.getElementById('cellAspect').dispatchEvent(new w.Event('input'));assert.equal(d.getElementById('cellAspectValue').value,'80%');assert.ok(d.getElementById('output').textContent.split('\n').length>beforeRows);assert.ok(d.getElementById('output').textContent.split('\n').length<=120);
 d.getElementById('contrast').value='150';d.getElementById('contrast').dispatchEvent(new w.Event('input'));assert.equal(d.getElementById('contrastValue').value,'150%');
 d.getElementById('clear').click();assert.equal(d.getElementById('output').textContent,'');assert.equal(d.getElementById('download').disabled,true);
 Object.defineProperty(input,'files',{configurable:true,value:[new w.File(['bad'],'bad.txt',{type:'text/plain'})]});

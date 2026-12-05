@@ -49,6 +49,7 @@ try {
   const first=await page.locator('#output').textContent();assert.ok(first.length>100);
   await page.locator('#artMode').selectOption('glow');assert.notEqual(await page.locator('#output').textContent(),first);
   await page.locator('#background').selectOption('dark');await page.locator('#columns').fill('40');
+  const beforeAspect=await page.locator('#output').textContent();await page.locator('#cellAspect').fill('80');assert.equal(await page.locator('#cellAspectValue').textContent(),'80%');assert.ok((await page.locator('#output').textContent()).split('\n').length>beforeAspect.split('\n').length);
   assert.ok((await page.locator('#output').textContent()).split('\n').every(line=>line.length<=40));
   await page.locator('#invert').check();const inverted=await page.locator('#output').textContent();assert.ok(inverted.length>0);
   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);

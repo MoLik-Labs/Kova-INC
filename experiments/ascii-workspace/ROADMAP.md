@@ -11,8 +11,8 @@ This plan is a sequence of verifiable milestones, not a claim of completion or a
 
 ## 1 · ASCII studio / Xưởng ASCII
 
-- Current: first-frame PNG/JPEG/WebP/GIF processing, bounded output dimensions, halftone, luminous and classic modes, contrast/inversion, output detail, transparent background, local TXT export and copy. Source images remain in browser memory; no application upload.
-- Next: measurable portrait and landscape quality comparisons; configurable character aspect ratio and higher-resolution export; download PNG/SVG only after safe escaping and export tests; accessible error and progress feedback.
+- Current: first-frame PNG/JPEG/WebP/GIF processing, bounded output dimensions, halftone, luminous and classic modes, contrast/inversion, output detail, configurable character aspect ratio, transparent background, local TXT export and copy. Source images remain in browser memory; no application upload.
+- Next: measurable portrait and landscape quality comparisons; higher-resolution export; download PNG/SVG only after safe escaping and export tests; accessible error and progress feedback.
 - Gate: real-browser tests of valid/invalid/large files, image decoding, copy/download, racing selections, transparency and responsive behavior. The automated browser smoke covers a subset; it does not establish the full gate. A header preflight rejects obvious oversized or mismatched images before decoding and the decoded dimensions are checked again. This is not a complete validator and cannot prevent all decoder memory exhaustion, especially with malformed or animated files.
 
 ## 2 · Product design system / Hệ thiết kế sản phẩm
