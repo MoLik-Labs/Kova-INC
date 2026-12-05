@@ -20,7 +20,7 @@ Choose a local PNG, JPEG, WebP or GIF to explore ordered halftone, luminous and 
 
 The checked-in `hero-art.js` is generated from the original hero asset with `python3 tools/build-hero.py` (optional Pillow dependency). It is static and needs no image decoding at runtime. See the [long-term roadmap](ROADMAP.md) for quality gates and staged integration.
 
-A real Chromium run at commit `6b01248` passed the automated desktop/mobile, image decoding, conversion, TXT-download and selected axe WCAG automated checks (desktop dark and mobile light): [CI run and screenshot artifacts](https://github.com/MoLik-Labs/Kova-INC/actions/runs/47449090800). GitHub artifacts expire; these screenshots are not embedded in this repository. The run is not a manual visual, screen-reader, or physical-device audit.
+A real Chromium run at commit `18d119e` passed the automated desktop/mobile, image decoding, conversion, TXT-download and selected axe WCAG automated checks (desktop dark and mobile light): [CI run and screenshot artifacts](https://github.com/MoLik-Labs/Kova-INC/actions/runs/47526285124). GitHub artifacts expire; these screenshots are not embedded in this repository. The run is not a manual visual, screen-reader, or physical-device audit.
 
 To regenerate the reference-derived character studies, run `python3 tools/build-reference-studies.py CLOUDS BRIDGE UNDERWATER FIGURE` with Pillow installed and paths to the four authorized reference images. The supplied originals are not included in the repository.
 
@@ -28,4 +28,4 @@ WebGPU CI note: the headless Chromium software adapter initialized but its devic
 
 The native theme does not use the studio, example data, WebGPU or reference-derived images. Its browser smoke test uses a local mock API, not real storage. The sidebar control stores the choice in browser local storage; `?design=ascii` and `?design=default` temporarily override the stored choice. Using the control removes only the design query parameter and preserves other parameters.
 
-At `6b01248`, the Chromium job also exercised the native UI opt-in using a local mock API, checked light/dark and EN/VI behavior, and captured desktop/mobile screenshots. It did not connect to a real server or storage, and is not a production-readiness or physical-device assessment.
+At `18d119e`, the Chromium job also exercised the native UI opt-in using a local mock API, checked keyboard activation, browser-local persistence, temporary query overrides, light/dark and EN/VI behavior, and captured desktop/mobile screenshots. It did not connect to a real server or storage, and is not a production-readiness or physical-device assessment.
