@@ -16,6 +16,8 @@ The artwork above is an **AI-generated hero asset, not a screenshot** of the exp
 
 The native Kova UI also has an **experimental, opt-in sea-ink styling layer**. Use **ASCII design (experimental)** in the navigation sidebar to turn it on or off; your choice is stored in that browser. `?design=ascii` or `?design=default` temporarily overrides the saved choice without changing it. When you use the sidebar control, that query parameter is removed while other parameters are preserved. This adds an original, static ASCII masthead and state illustrations alongside sea-ink tokens and typography; it uses the existing native UI and its APIs, not the demo library. It does not include the standalone studio or WebGPU and has not been validated as a complete redesign. The default UI remains unchanged.
 
+To inspect the native UI without connecting storage, run `node tools/native-ascii-preview.mjs` and visit `http://localhost:4174/?design=ascii` on the same machine. This development-only mock shows fictional data, rejects mutations, and is not an authentication or production server. Set `PORT` to change its port.
+
 See the [ASCII research and tool shortlist](experiments/ascii-workspace/RESEARCH.md) for pinned sources and licensing caveats, and the [roadmap](experiments/ascii-workspace/ROADMAP.md) for quality gates and integration plans.
 
 ## What’s included
